@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import { Error as MongooseError } from 'mongoose';
 import { ZodError } from 'zod';
-import { RiotError } from '../services/riot';
+import { RiotError } from '../services/riot/client';
 import { BalanceError } from '../services/balance';
 
 /** Throwable HTTP error with an explicit status code. */

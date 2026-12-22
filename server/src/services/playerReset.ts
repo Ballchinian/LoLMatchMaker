@@ -3,7 +3,7 @@ import { riotEnabled } from '../config/env';
 import { ApiError } from '../middleware/errors';
 import { seedRD } from './glicko';
 import { playerFromRiotProfile } from './playerDrafts';
-import { lookupByRiotId } from './riot';
+import { lookupByRiotId } from './riot/profile';
 
 interface ResetView {
   displayName: string;

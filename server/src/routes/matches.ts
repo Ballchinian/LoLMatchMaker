@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { Player } from '../models/Player';
 import { Match, type MatchDoc, type RosterEntry } from '../models/Match';
-import { findRecentCustomResult } from '../services/riot';
+import { findRecentCustomResult } from '../services/riot/customResult';
 import { riotEnabled, writesProtected } from '../config/env';
 import { uniqueLobbyName } from '../services/lobbyName';
 import { assertPlayersFree, loadPlayers, rosterFrom, rosterIds } from '../services/matchRoster';
