@@ -6,16 +6,11 @@ import { asyncHandler } from '../middleware/errors';
 
 export const authRouter = Router();
 
-/**
- * GET /api/auth/me: validate the caller's token and return their role
- * (and, for per-server admin tokens, which server they administer).
- * Used by the web app to confirm a pasted token/password and unlock controls.
- */
 authRouter.get(
   '/me',
   requireWriter,
   asyncHandler(async (req, res) => {
-    //requireWriter already authenticated and cached the identity.
+    //requireWriter has already filled this in
     const id = req.auth ?? null;
     let guildName: string | undefined;
     if (id?.guildId) {

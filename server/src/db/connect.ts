@@ -7,14 +7,7 @@ import { Match } from '../models/Match';
 
 let connected = false;
 
-/*
-    Sync indexes for collections that changed shape: the Player discordUserId
-    index went from GLOBAL-unique to per-guild compound, Server gained
-    lastActiveAt, BotCommand gained a TTL index, and Match's two single-field
-    indexes (guildId, status) were replaced by one compound {guildId, status}. syncIndexes drops indexes
-    the schema no longer declares and builds new ones. Best effort: a failure
-    here must not stop the boot.
-*/
+//syncIndexes also drops indexes the schemas no longer declare; a failure here must not stop the boot
 async function migrateIndexes(): Promise<void> {
   for (const [name, model] of [
     ['player', Player],
@@ -31,15 +24,10 @@ async function migrateIndexes(): Promise<void> {
   }
 }
 
-/**
- * Connect to MongoDB. Safe to call once on boot.
- * Throws if the connection cannot be established (caller decides how loud to be).
- */
 export async function connectDB(): Promise<void> {
   if (connected) return;
   mongoose.set('strictQuery', true);
-  // Don't queue queries when disconnected: fail fast so requests return a clear
-  // error instead of hanging for 10s (the default buffering timeout).
+  //Without a connection, queries fail at once instead of hanging for 10 seconds
   mongoose.set('bufferCommands', false);
   await mongoose.connect(env.MONGODB_URI, {
     serverSelectionTimeoutMS: 8000,

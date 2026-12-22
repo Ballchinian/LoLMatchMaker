@@ -10,7 +10,6 @@ import type { Actor, CreatorActor } from '../middleware/auth';
 export type MatchStatus = 'pending' | 'inProgress' | 'confirmed' | 'reversed';
 
 export interface RosterEntry {
-  //Player ObjectId
   player: Types.ObjectId;
   displayName: string;
   //Integer 0..6000
@@ -26,9 +25,9 @@ export interface RosterEntry {
 
 export interface MatchAttrs {
   status: MatchStatus;
-  //Discord guild (server) this match belongs to; null only in unscoped local dev
+  //null only in unscoped local dev
   guildId?: string | null;
-  //Two word lobby name; absent on old matches
+  //Two words; absent on old matches
   name?: string;
   //1..10 entries each
   teamA: RosterEntry[];
@@ -39,17 +38,13 @@ export interface MatchAttrs {
   proposedWinner?: 'A' | 'B' | null;
   //Public submissions only; max 40 chars
   reportedBy?: string;
-  //Public proposals: the roster player who proposed this match (drives the one-open-proposal limit)
+  //Public proposals only; limits each player to one open proposal
   proposedByPlayer?: Types.ObjectId | null;
-  //That player's linked Discord id at proposal time (lets the bot allow self-delete)
+  //Lets the bot allow that person to delete the proposal
   proposedByDiscordId?: string | null;
-  /*
-      Secret returned ONCE to the proposing browser on create (never in GETs:
-      select is false). Presenting it via X-Proposal-Token allows the proposer
-      to delete their own pending proposal without being an admin.
-  */
+  //Sent once, to the browser that proposed the match, which can then delete it
   proposalToken?: string;
-  //Set on pending -> inProgress; cleared on stop. Drives the ~2h auto-expiry.
+  //Set while inProgress; the match expires about 2 hours later
   startedAt?: Date | null;
   //Absent while pending; rounded team MMR averages
   teamAAvg?: number;
@@ -58,19 +53,17 @@ export interface MatchAttrs {
   expectedA?: number;
   //Pre Glicko matches only; integer 1..128
   kFactor?: number;
-  //'admin', 'bot', or 'public'
   createdByActor: CreatorActor;
-  //Absent while pending; 'admin' or 'bot'
+  //Absent while pending
   confirmedByActor?: Actor;
   confirmedAt?: Date;
-  //Set only on reversed matches; 'admin' or 'bot'
+  //Set only on reversed matches
   reversedByActor?: Actor;
   reversedAt?: Date;
 }
 
 type MatchModel = Model<MatchAttrs>;
 
-//Convert into mongodb document instance
 export type MatchDoc = HydratedDocument<MatchAttrs>;
 
 const rosterEntrySchema = new Schema<RosterEntry>(
@@ -114,9 +107,6 @@ const matchSchema = new Schema<MatchAttrs, MatchModel>(
   { timestamps: true, optimisticConcurrency: true },
 );
 
-// Every hot query filters by guild AND status (list, pending count, the
-// one-active-game clash check, open-match lookups), so a single compound index
-// serves them, and its guildId prefix still covers guild-only scans.
 matchSchema.index({ guildId: 1, status: 1 });
 
 export const Match: MatchModel =

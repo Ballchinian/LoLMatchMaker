@@ -5,12 +5,6 @@ import { Match } from '../models/Match';
 import { ApiError, asyncHandler } from '../middleware/errors';
 import { guildFilter, isGlobalActor, requireWriter } from '../middleware/auth';
 
-/*
-    Queue between the website's Discord tab and the bot: admins enqueue match
-    actions here, the bot claims them one at a time, runs the real Discord work
-    (channels, moves, votes are bypassed: this is an admin surface) and posts
-    the outcome back.
-*/
 export const botCommandsRouter = Router();
 
 const enqueueSchema = z.object({
@@ -19,7 +13,6 @@ const enqueueSchema = z.object({
   winner: z.enum(['A', 'B']).optional(),
 });
 
-/** POST /api/bot-commands: enqueue an action for the bot (website admin). */
 botCommandsRouter.post(
   '/',
   requireWriter,
@@ -33,7 +26,7 @@ botCommandsRouter.post(
     const match = await Match.findById(body.matchId).lean().exec();
     if (!match || (match.guildId ?? null) !== guildId) throw new ApiError(404, 'Match not found.');
 
-    //Bound the queue: a dead bot shouldn't accumulate clicks
+    //A bot that is offline must not pile up old clicks
     const waiting = await BotCommand.countDocuments({ guildId, status: { $in: ['queued', 'running'] } }).exec();
     if (waiting >= 10) {
       throw new ApiError(429, 'The bot has a backlog of commands. Is it online? Try again shortly.');
@@ -51,7 +44,6 @@ botCommandsRouter.post(
   }),
 );
 
-/** GET /api/bot-commands: recent commands for this server (website admin polls this). */
 botCommandsRouter.get(
   '/',
   requireWriter,
@@ -61,12 +53,7 @@ botCommandsRouter.get(
   }),
 );
 
-/**
- * POST /api/bot-commands/claim-next: the bot atomically claims the oldest
- * queued command across ALL its guilds in ONE request (so polling cost is
- * constant, not per-guild). Bot/global-admin only: a per-server token must
- * not see another server's commands. Returns { command: null } when idle.
- */
+//Covers every server in one request, so polling costs the same however many there are
 botCommandsRouter.post(
   '/claim-next',
   requireWriter,
@@ -83,10 +70,7 @@ botCommandsRouter.post(
   }),
 );
 
-/**
- * POST /api/bot-commands/claim: claim the oldest queued command for ONE guild
- * (X-Guild-Id). Kept for completeness; the bot uses claim-next instead.
- */
+//Unused: the bot calls claim-next instead
 botCommandsRouter.post(
   '/claim',
   requireWriter,
@@ -107,7 +91,6 @@ const completeSchema = z.object({
   result: z.string().max(2000),
 });
 
-/** POST /api/bot-commands/:id/complete: the bot reports an outcome. */
 botCommandsRouter.post(
   '/:id/complete',
   requireWriter,

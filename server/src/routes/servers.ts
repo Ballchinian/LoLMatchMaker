@@ -12,15 +12,9 @@ import { isGlobalActor, requireWriter } from '../middleware/auth';
 
 export const serversRouter = Router();
 
-/** Brute-forcing a server password or key gets slow fast. */
 const loginLimiter = rateLimit({ windowMs: 60_000, max: 10, standardHeaders: true, legacyHeaders: false });
 
-/*
-    Per-server-key login lockout (defence in depth on top of the IP limiter,
-    which a botnet can dodge): too many wrong passwords for ONE key locks that
-    key briefly regardless of source IP. In-memory (single instance); cleared on
-    a correct login.
-*/
+//The rate limit is per address, which many machines together get around, so this counts per server key
 const LOCK_THRESHOLD = 8;
 const LOCK_MS = 15 * 60_000;
 const failures = new Map<string, { count: number; until: number }>();
@@ -58,10 +52,6 @@ serversRouter.post(
   }),
 );
 
-/**
- * DELETE /api/servers/:guildId: purge a server and ALL its data (the bot calls
- * this when it's kicked; the reaper calls it for dead servers). Global/bot only.
- */
 serversRouter.delete(
   '/:guildId',
   requireWriter,
@@ -86,10 +76,6 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-/**
- * POST /api/servers/login: exchange a server key + admin password for a
- * version-stamped token scoped to that guild. PUBLIC (rate limited + lockout).
- */
 serversRouter.post(
   '/login',
   loginLimiter,
@@ -102,7 +88,7 @@ serversRouter.post(
     }
 
     const server = await Server.findOne({ serverKey }).exec();
-    //Same error either way: don't reveal whether the key exists
+    //Same error either way: the reply must not reveal whether the key exists
     if (!server || !verifyPassword(password, server.adminPasswordHash)) {
       noteFailure(serverKey);
       throw new ApiError(401, 'Unknown server key or wrong password.');
@@ -119,10 +105,6 @@ serversRouter.post(
   }),
 );
 
-/**
- * GET /api/servers/lookup: resolve a server key to its name, so the website
- * can show which server a visitor is browsing. PUBLIC (rate limited).
- */
 serversRouter.get(
   '/lookup',
   loginLimiter,

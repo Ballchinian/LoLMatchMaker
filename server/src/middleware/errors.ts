@@ -4,7 +4,6 @@ import { ZodError } from 'zod';
 import { RiotError } from '../services/riot/client';
 import { BalanceError } from '../services/balance';
 
-/** Throwable HTTP error with an explicit status code. */
 export class ApiError extends Error {
   status: number;
   details?: unknown;
@@ -15,7 +14,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Wrap async route handlers so rejected promises reach the error middleware. */
 export const asyncHandler =
   (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
   (req, res, next) =>
@@ -51,7 +49,7 @@ export function errorHandler(
     res.status(409).json({ error: 'Someone else just changed this. Refresh and try again.' });
     return;
   }
-  // Mongo duplicate key (reupload attempt).
+  //11000 is MongoDB's duplicate key error
   if (typeof err === 'object' && err !== null && (err as { code?: number }).code === 11000) {
     res.status(409).json({ error: 'This player has already been injected and cannot be reuploaded.' });
     return;
