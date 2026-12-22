@@ -3,7 +3,6 @@ import type { Command } from './types';
 import { apiGetPlayers, apiUpdateRoles, type ChampPool } from '../api';
 import { champsOption } from './versatility';
 
-//Self-service: update the signup answer (one-tricking) for YOUR linked player.
 export const update: Command = {
     data: new SlashCommandBuilder()
         .setName('update')

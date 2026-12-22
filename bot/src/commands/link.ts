@@ -4,7 +4,7 @@ import { apiGetPlayers, apiInjectRiotPlayer, apiLinkDiscord, type ApiPlayer } fr
 import { syncMemberRoles } from '../discord/roles';
 import { isInOpenMatch } from './openMatch';
 
-//Marks an autocomplete value as "create this Riot ID" rather than an existing id.
+//Marks a choice that creates this Riot ID instead of linking an existing player
 const CREATE_PREFIX = 'new:';
 
 //Moving to a fresh account after playing would dodge a bad MMR streak

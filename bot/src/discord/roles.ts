@@ -7,7 +7,6 @@ import {
 } from 'discord.js';
 import { config } from '../config';
 
-//Website tier (uppercase) -> Discord role display name.
 const TIER_DISPLAY: Record<string, string> = {
     IRON: 'Iron',
     BRONZE: 'Bronze',
@@ -43,7 +42,6 @@ async function ensureRole(
 ): Promise<Role> {
     const existing = guild.roles.cache.find((r) => r.name === name);
     if (existing) {
-        //Repair pre-existing roles that should be @mentionable but aren't
         if (opts.mentionable && !existing.mentionable) {
             await existing.setMentionable(true, 'Match Maker: role must be mentionable').catch(() => undefined);
         }
@@ -51,7 +49,6 @@ async function ensureRole(
     }
     return guild.roles.create({
         name,
-        //discord.js deprecated `color` in favour of the gradient capable `colors`
         colors: opts.color !== undefined ? { primaryColor: opts.color } : undefined,
         permissions: opts.permissions ?? [],
         hoist: opts.hoist ?? false,
@@ -60,16 +57,11 @@ async function ensureRole(
     });
 }
 
-//The access role (created with View Channel + Connect so granting it = server access)
 export async function ensureLinkedRole(guild: Guild): Promise<Role> {
     const role = await ensureRole(guild, config.LINKED_ROLE_NAME, {
         permissions: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect],
     });
-    /*
-        ensureRole returns pre existing roles untouched, so a Linked role made by
-        hand (or by older bot code) may lack the gate permissions: members hold
-        the role yet still can't see channels. Repair it.
-    */
+    //A Linked role made by hand may lack these, and its members would see no channels
     if (!role.permissions.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect])) {
         await role.setPermissions(
             role.permissions.bitfield | PermissionFlagsBits.ViewChannel | PermissionFlagsBits.Connect,
@@ -79,13 +71,11 @@ export async function ensureLinkedRole(guild: Guild): Promise<Role> {
     return role;
 }
 
-//The admin marker role: grants no Discord permissions, the bot just recognizes
-//it. Mentionable so anyone (and the bot's new-match notices) can @ the admins.
+//Grants no Discord permissions: the bot only looks for the role itself
 export function ensureAdminRole(guild: Guild): Promise<Role> {
     return ensureRole(guild, config.ADMIN_ROLE_NAME, { color: 0xd4af37, hoist: false, mentionable: true });
 }
 
-//Create the admin + Linked + all tier roles (for first time setup).
 export async function ensureAllRoles(guild: Guild): Promise<void> {
     await ensureAdminRole(guild);
     await ensureLinkedRole(guild);
@@ -93,11 +83,6 @@ export async function ensureAllRoles(guild: Guild): Promise<void> {
         await ensureRole(guild, name, { color: TIER_COLOR[tier], hoist: false });
     }
 }
-
-/*
-    Give a member the Linked role + the single tier role matching their website rank,
-    removing any stale tier roles. Returns the rank label applied.
-*/
 
 export async function syncMemberRoles(
     guild: Guild,
@@ -107,7 +92,6 @@ export async function syncMemberRoles(
     const linked = await ensureLinkedRole(guild);
     const targetName = tier ? (TIER_DISPLAY[tier] ?? null) : null;
 
-    //Desired = current roles minus stale tiers, plus Linked + the current tier.
     const desired = new Set(
         member.roles.cache
             .filter((r) => !(ALL_TIER_ROLE_NAMES.has(r.name) && r.name !== targetName))
@@ -119,7 +103,6 @@ export async function syncMemberRoles(
         desired.add(role.id);
     }
 
-    //Avoids role updates and ensures consistent role deployment
     const changed = desired.size !== member.roles.cache.size ||
         [...desired].some((id) => !member.roles.cache.has(id));
 
@@ -128,7 +111,6 @@ export async function syncMemberRoles(
     return targetName ?? 'Unranked';
 }
 
-//Strip the Linked + any tier roles (used on unlink, regating the member).
 export async function clearMemberRoles(guild: Guild, member: GuildMember): Promise<void> {
     const names = new Set([config.LINKED_ROLE_NAME, ...Object.values(TIER_DISPLAY)]);
     const toRemove = member.roles.cache.filter((r) => names.has(r.name)).map((r) => r.id);
