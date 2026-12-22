@@ -10,6 +10,7 @@
         "dev": "vite",
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview",
+        "lint": "biome lint --max-diagnostics=none",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
@@ -21,6 +22,7 @@
         "zustand": "^5.0.14"
     },
     "devDependencies": {
+        "@biomejs/biome": "2.6.11",
         "@tailwindcss/vite": "^4.3.0",
         "@types/react": "^19.2.17",
         "@types/react-dom": "^19.2.3",
