@@ -43,7 +43,8 @@ export function useDragAssign(selectedIds: string[], toggle: (id: string) => voi
         [selectedIds, assign],
     );
 
-    const moveTo = (id: string, target: Side) =>
+    const moveTo = (id: string, target: Side) => {
+        setHeld(null);
         setAssign((prev) => {
         const a = prev.a.filter((x) => x !== id);
         const b = prev.b.filter((x) => x !== id);
@@ -51,12 +52,11 @@ export function useDragAssign(selectedIds: string[], toggle: (id: string) => voi
         if (target === 'b') b.push(id);
         return { a, b };
         });
+    };
 
     //Zone tap (touch): place the held player there, if one is held.
     const placeHeld = (target: Side) => {
-        if (!held) return;
-        moveTo(held, target);
-        setHeld(null);
+        if (held) moveTo(held, target);
     };
 
     //Row tap (touch, from the row's onClick): pick the player up; tapping the
@@ -71,7 +71,6 @@ export function useDragAssign(selectedIds: string[], toggle: (id: string) => voi
         */
         if (held && held !== id) {
             moveTo(held, from);
-            setHeld(null);
             return;
         }
         setHeld((prev) => (prev === id ? null : id));
