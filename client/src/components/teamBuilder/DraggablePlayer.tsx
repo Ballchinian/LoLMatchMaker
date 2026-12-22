@@ -50,6 +50,7 @@ export function MoveButton({
 }) {
     return (
         <button
+            type="button"
             className={`max-sm:not-focus:sr-only ${className}`}
             aria-label={title}
             title={title}

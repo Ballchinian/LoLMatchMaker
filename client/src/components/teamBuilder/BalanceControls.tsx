@@ -20,14 +20,14 @@ export function BalanceControls({
     return (
         <Card>
             <div className="flex flex-wrap items-center gap-3">
-                <button className={btnPrimary} onClick={onGenerate} disabled={!canBalance || isBalancing}>
+                <button type="button" className={btnPrimary} onClick={onGenerate} disabled={!canBalance || isBalancing}>
                     {isBalancing ? 'Balancing...' : 'Auto-balance'}
                 </button>
-                <button className={btnGhost} onClick={onReroll} disabled={!canBalance || isBalancing}>
+                <button type="button" className={btnGhost} onClick={onReroll} disabled={!canBalance || isBalancing}>
                     Reroll (no repeat)
                 </button>
                 {hasTeams && (
-                    <button className={btnGhost} onClick={onClear}>
+                    <button type="button" className={btnGhost} onClick={onClear}>
                         Clear teams
                     </button>
                 )}

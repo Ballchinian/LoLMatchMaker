@@ -22,7 +22,7 @@ export default function ServerLink() {
             .then((r) => setServer(key, r.guildName))
             .catch(() => undefined)
             .finally(() => setDone(true));
-    }, [key]);
+    }, [key, qc, setServer]);
 
     //Replaced, so the address with the key does not stay in the browser history
     if (done) return <Navigate to="/players" replace />;

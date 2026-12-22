@@ -11,6 +11,7 @@ function ResetReport({ lines }: { lines: string[] }) {
     return (
         <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/60 p-3">
             {lines.map((line, i) => (
+                //biome-ignore lint/suspicious/noArrayIndexKey: lines can repeat and are never reordered
                 <p key={i} className={`text-xs ${lineTone(line, i === 0)}`}>
                     {line}
                 </p>
@@ -37,6 +38,7 @@ export function ServerReset() {
                         Resetting {progress.done}/{progress.total}: {progress.current}...
                     </span>
                     <button
+                        type="button"
                         className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-400"
                         onClick={cancel}
                     >
@@ -45,6 +47,7 @@ export function ServerReset() {
                 </div>
             ) : (
                 <button
+                    type="button"
                     className="rounded-lg border border-rose-800/60 px-4 py-2 text-sm font-medium text-rose-300 transition hover:border-rose-600 disabled:opacity-50"
                     disabled={players.length === 0}
                     onClick={run}

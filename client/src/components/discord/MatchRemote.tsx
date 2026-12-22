@@ -18,13 +18,13 @@ interface RemoteProps {
 function GameButtons({ busy, onAction }: RemoteProps) {
     return (
         <>
-            <button className={btnSlate} disabled={busy} onClick={() => onAction('join')}>
+            <button type="button" className={btnSlate} disabled={busy} onClick={() => onAction('join')}>
                 🎙 {ACTION_LABEL.join}
             </button>
-            <button className={btnSlate} disabled={busy} onClick={() => onAction('split')}>
+            <button type="button" className={btnSlate} disabled={busy} onClick={() => onAction('split')}>
                 ⚔ {ACTION_LABEL.split}
             </button>
-            <button className={btnAmber} disabled={busy} onClick={() => onAction('cancel')}>
+            <button type="button" className={btnAmber} disabled={busy} onClick={() => onAction('cancel')}>
                 ↩ {ACTION_LABEL.cancel}
             </button>
         </>
@@ -35,7 +35,7 @@ function ConfirmWinner({ busy, onAction }: RemoteProps) {
     const [open, setOpen] = useState(false);
     if (!open) {
         return (
-            <button className={btnEmerald} disabled={busy} onClick={() => setOpen(true)}>
+            <button type="button" className={btnEmerald} disabled={busy} onClick={() => setOpen(true)}>
                 ✔️ {ACTION_LABEL.confirm}...
             </button>
         );
@@ -46,16 +46,16 @@ function ConfirmWinner({ busy, onAction }: RemoteProps) {
     };
     return (
         <span className="inline-flex items-center gap-2">
-            <button className={btnEmerald} disabled={busy} onClick={() => choose('A')}>
+            <button type="button" className={btnEmerald} disabled={busy} onClick={() => choose('A')}>
                 🏆 Team A won
             </button>
-            <button className={btnEmerald} disabled={busy} onClick={() => choose('B')}>
+            <button type="button" className={btnEmerald} disabled={busy} onClick={() => choose('B')}>
                 🏆 Team B won
             </button>
-            <button className={btnSlate} disabled={busy} onClick={() => choose()}>
+            <button type="button" className={btnSlate} disabled={busy} onClick={() => choose()}>
                 🔎 Auto-detect
             </button>
-            <button className="text-xs text-slate-400 hover:text-white" aria-label="Cancel" title="Cancel" onClick={() => setOpen(false)}>
+            <button type="button" className="text-xs text-slate-400 hover:text-white" aria-label="Cancel" title="Cancel" onClick={() => setOpen(false)}>
                 ✕
             </button>
         </span>
@@ -97,12 +97,12 @@ export function MatchRemote({ match, busy, onAction }: RemoteProps & { match: Ma
                 {playing ? (
                     <GameButtons busy={busy} onAction={onAction} />
                 ) : (
-                    <button className={btnIndigo} disabled={busy} onClick={() => onAction('setup')}>
+                    <button type="button" className={btnIndigo} disabled={busy} onClick={() => onAction('setup')}>
                         ▶ {ACTION_LABEL.setup}
                     </button>
                 )}
                 <ConfirmWinner busy={busy} onAction={onAction} />
-                <button className={`${btnRose} ml-auto`} disabled={busy} onClick={askToDelete}>
+                <button type="button" className={`${btnRose} ml-auto`} disabled={busy} onClick={askToDelete}>
                     🗑 {ACTION_LABEL.delete}
                 </button>
             </div>

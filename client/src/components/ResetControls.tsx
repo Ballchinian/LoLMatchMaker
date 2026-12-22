@@ -25,6 +25,7 @@ export function PlayerReset({ player }: { player: Player }) {
     return (
         <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
+                type="button"
                 className="rounded border border-rose-800/60 px-2 py-0.5 text-rose-300 transition hover:border-rose-600 disabled:opacity-50"
                 disabled={reset.isPending}
                 onClick={() => {
@@ -60,6 +61,7 @@ export function DeletePlayer({ player }: { player: Player }) {
     return (
         <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
+                type="button"
                 className="rounded border border-rose-800/60 px-2 py-0.5 text-rose-300 transition hover:border-rose-600 disabled:opacity-50"
                 disabled={del.isPending}
                 onClick={() => {

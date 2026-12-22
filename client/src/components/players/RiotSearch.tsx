@@ -56,7 +56,7 @@ function InjectPlayer({ result, inject }: { result: SearchResult; inject: Return
                     Already injected. Players can't be reuploaded.
                 </p>
             ) : (
-                <button className={`${btnPrimary} mt-3`} disabled={inject.isPending} onClick={() => inject.mutate(result.profile)}>
+                <button type="button" className={`${btnPrimary} mt-3`} disabled={inject.isPending} onClick={() => inject.mutate(result.profile)}>
                     {inject.isPending ? 'Injecting...' : 'Inject player'}
                 </button>
             )}

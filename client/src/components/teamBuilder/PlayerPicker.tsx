@@ -46,6 +46,7 @@ function PickerRow({ player, selected, onToggle }: { player: Player; selected: b
     const boxTone = selected ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-600';
     return (
         <button
+            type="button"
             onClick={onToggle}
             aria-pressed={selected}
             className={`flex w-full items-center gap-3 px-5 py-2.5 text-left -outline-offset-2 transition ${

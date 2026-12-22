@@ -7,6 +7,7 @@ import { useConnectForm } from './auth/useConnectForm';
 
 function useRestoredSession() {
     const { token, actor, serverKey, serverName, setAuth, setServer, clear } = useAuth();
+    //biome-ignore lint/correctness/useExhaustiveDependencies: a token typed later is checked by the connect form
     useEffect(() => {
         if (token && !actor) {
             verifyToken()
@@ -36,6 +37,7 @@ function AccessBadges({ onViewAsPlayer }: { onViewAsPlayer: () => void }) {
                         🔓 {actor === 'admin' ? 'Admin' : 'Bot'}
                     </span>
                     <button
+                        type="button"
                         onClick={onViewAsPlayer}
                         title="Drop admin and see exactly what players see (stay on this server)"
                         className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500"
@@ -80,6 +82,7 @@ export function AuthControl() {
             <div className="flex items-center gap-2">
                 <AccessBadges onViewAsPlayer={viewAsPlayer} />
                 <button
+                    type="button"
                     onClick={() => (open ? closePanel() : setOpen(true))}
                     className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500"
                 >
