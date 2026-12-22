@@ -1,9 +1,8 @@
 import type { Player } from '../../api/types';
-import { Bench, TeamPanel } from './TeamPanels';
+import { Bench } from './Bench';
+import { TeamPanel } from './TeamPanel';
 import { totalOf } from './shared';
-import type { useDragAssign } from './useDragAssign';
-
-type DragAssign = ReturnType<typeof useDragAssign>;
+import type { Board } from './useDragAssign';
 
 function Fairness({ gap, totalValid, rollsShown }: { gap: number; totalValid: number; rollsShown: number }) {
     return (
@@ -29,42 +28,32 @@ export function TeamBoard({
     totalValid,
     rollsShown,
 }: {
-    board: DragAssign;
+    board: Board;
     byId: Map<string, Player>;
     totalValid: number;
     rollsShown: number;
 }) {
-    const { assign, bench, drag, held } = board;
+    const { assign } = board;
     //The server divides both totals by the larger team too
     const divisor = Math.max(assign.a.length, assign.b.length, 1);
     const avgA = Math.round(totalOf(assign.a, byId) / divisor);
     const avgB = Math.round(totalOf(assign.b, byId) / divisor);
-    const shared = {
-        byId,
-        dragId: drag?.id ?? null,
-        heldId: held,
-        onGrab: board.onGrab,
-        onMove: board.moveTo,
-        onZoneTap: board.placeHeld,
-        onRowTap: board.onRowTap,
-    };
-    const dropActive = (side: 'a' | 'b' | 'bench') => drag?.over === side || held !== null;
 
     return (
         <>
             <Fairness gap={Math.abs(avgA - avgB)} totalValid={totalValid} rollsShown={rollsShown} />
             <div className="flex flex-col gap-3 sm:flex-row">
-                <TeamPanel {...shared} label="Team A" side="a" ids={assign.a} avg={avgA} highlight="border-sky-700/40" dropActive={dropActive('a')} zoneRef={board.zoneA} />
-                <TeamPanel {...shared} label="Team B" side="b" ids={assign.b} avg={avgB} highlight="border-rose-700/40" dropActive={dropActive('b')} zoneRef={board.zoneB} />
+                <TeamPanel board={board} byId={byId} side="a" avg={avgA} />
+                <TeamPanel board={board} byId={byId} side="b" avg={avgB} />
             </div>
             <div className="mt-3">
-                <Bench {...shared} ids={bench} dropActive={dropActive('bench')} zoneRef={board.zoneBench} />
+                <Bench board={board} byId={byId} />
             </div>
         </>
     );
 }
 
-export function DragGhost({ drag, byId }: { drag: DragAssign['drag']; byId: Map<string, Player> }) {
+export function DragGhost({ drag, byId }: { drag: Board['drag']; byId: Map<string, Player> }) {
     const player = drag && byId.get(drag.id);
     if (!player) return null;
     return (

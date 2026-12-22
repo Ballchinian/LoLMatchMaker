@@ -1,36 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiErrorMessage, getPlayers } from '../../api/client';
 import type { Player } from '../../api/types';
-import { collectTags, matchesTagFilter } from '../../lib/tags';
+import { collectTags } from '../../lib/tags';
+import { usePlayerFilter, type PlayerFilter } from '../../lib/usePlayerFilter';
 import { PlayerHistoryModal } from '../PlayerHistoryModal';
 import { TagFilterBar } from '../TagFilterBar';
 import { Card } from '../ui';
 import { RosterRow } from './RosterRow';
 
-type RosterFilter = ReturnType<typeof useRosterFilter>;
-
-function useRosterFilter(players: Player[] | undefined) {
-    const [tags, setTags] = useState<Set<string>>(new Set());
-    const [search, setSearch] = useState('');
-
-    const toggleTag = (key: string) =>
-        setTags((prev) => {
-            const next = new Set(prev);
-            next.has(key) ? next.delete(key) : next.add(key);
-            return next;
-        });
-    const visible = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return (players ?? []).filter(
-            (p) => matchesTagFilter(p, tags) && (!q || p.displayName.toLowerCase().includes(q)),
-        );
-    }, [players, tags, search]);
-
-    return { tags, toggleTag, clearTags: () => setTags(new Set()), search, setSearch, visible };
-}
-
-function RosterHeader({ players, filter }: { players: Player[]; filter: RosterFilter }) {
+function RosterHeader({ players, filter }: { players: Player[]; filter: PlayerFilter }) {
     const { tags, toggleTag, clearTags, search, setSearch, visible } = filter;
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
@@ -51,7 +30,7 @@ function RosterHeader({ players, filter }: { players: Player[]; filter: RosterFi
 
 export function Roster() {
     const { data: players, isLoading, isError, error } = useQuery({ queryKey: ['players'], queryFn: getPlayers });
-    const filter = useRosterFilter(players);
+    const filter = usePlayerFilter(players);
     const [historyOf, setHistoryOf] = useState<Player | null>(null);
 
     if (isLoading) return <Card>Loading roster...</Card>;
