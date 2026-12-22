@@ -262,9 +262,14 @@ export async function performAction(
         if (match.status !== 'inProgress') {
         return `⚠️ ${label} is **${match.status}**. Only an in-progress game can be cancelled (use \`/match delete\` to remove a proposal).`;
         }
+        try {
+            await apiStopMatch(guild.id, match._id);
+        } catch (err) {
+            //A lost reply can hide a cancel that went through
+            const fresh = (await apiGetMatches(guild.id).catch(() => [] as ApiMatch[])).find((m) => m._id === match._id);
+            if (fresh?.status !== 'pending') return `❌ Couldn't cancel ${label}: ${(err as Error).message}`;
+        }
         const { moved, deleted, errors } = await teardown(guild, allLinked, label);
-        //Back to pending: the match can be reviewed, restarted, or deleted later
-        await apiStopMatch(guild.id, match._id).catch(() => undefined);
         return withErrors(
         `✔️ Cancelled. Returned ${moved} player(s) to Lobby and removed ${deleted} channel(s). ` +
             'The match is back to **proposed**, so it can be set up again or deleted.',
