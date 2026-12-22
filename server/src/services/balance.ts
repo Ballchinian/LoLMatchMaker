@@ -1,23 +1,3 @@
-/**
- * Fair team balancing.
- *
- * Given a set of selected players (each with an MMR), split them into two teams
- * so the teams are as evenly matched as possible, subject to optional constraints:
- *   - sameTeam[a,b]      : a and b must end up on the SAME team
- *   - oppositeTeam[a,b]  : a and b must end up on OPPOSITE teams
- *
- * "Fairness" = absolute difference of the two teams' AVERAGE MMR, where BOTH
- * averages divide by the LARGER team's size (e.g. a 6v3 lobby divides both
- * totals by 6). The short-handed team is rated as if its missing seats were
- * worth 0, so it isn't treated as the equal of a full team. Lower is fairer.
- *
- * For up to EXACT_LIMIT players we enumerate every partition exhaustively (cheap:
- * C(9,4)=126 partitions for a 10-player lobby), so the result is provably optimal.
- *
- * Each partition has a canonical, mirror-invariant `key`. Pass previously-seen keys
- * via `excludeKeys` to get fresh teams on reroll ("don't repeat teams").
- */
-
 export interface BalancePlayer {
   id: string;
   mmr: number;
@@ -34,12 +14,9 @@ export interface BalanceConstraints {
 }
 
 export interface BalanceOptions {
-  /** Force exact team sizes (requires exactly 2*teamSize players). Omit to auto-split evenly. */
   teamSize?: number;
   constraints?: BalanceConstraints;
-  /** Canonical keys to skip (already shown to the user). */
   excludeKeys?: string[];
-  /** How many ranked candidates to return. Default 5. */
   maxResults?: number;
 }
 
@@ -51,7 +28,6 @@ export interface TeamSplit {
   avgDiff: number;
   totalA: number;
   totalB: number;
-  /** Mirror-invariant identity of this partition. */
   key: string;
 }
 
@@ -61,24 +37,26 @@ export interface BalanceResult {
   exact: boolean;
 }
 
-/** Above this many players we refuse exact enumeration (would be too large). */
+type IndexPair = [number, number];
+
+//20 players already make 92,378 splits, and each extra pair of players multiplies that by about 4
 const EXACT_LIMIT = 20;
 
 export class BalanceError extends Error {}
 
-function canonicalKey(a: string[], b: string[]): string {
+const round2 = (x: number) => Math.round(x * 100) / 100;
+
+function mirrorInvariantKey(a: string[], b: string[]): string {
   const sa = [...a].sort().join(',');
   const sb = [...b].sort().join(',');
   return sa < sb ? `${sa}|${sb}` : `${sb}|${sa}`;
 }
 
-/** Yield every size-k subset of [0..n-1], as arrays of indices. */
 function* combinations(n: number, k: number): Generator<number[]> {
   if (k < 0 || k > n) return;
   const idx = Array.from({ length: k }, (_, i) => i);
   while (true) {
     yield idx.slice();
-    // advance like an odometer
     let i = k - 1;
     while (i >= 0 && idx[i] === i + n - k) i--;
     if (i < 0) return;
@@ -87,126 +65,100 @@ function* combinations(n: number, k: number): Generator<number[]> {
   }
 }
 
-export function balanceTeams(players: BalancePlayer[], options: BalanceOptions = {}): BalanceResult {
-  const n = players.length;
-  if (n < 2) {
+function firstTeamSizes(playerCount: number, teamSize?: number): number[] {
+  if (playerCount < 2) {
     throw new BalanceError('Need at least 2 players to form teams.');
   }
-  if (n > EXACT_LIMIT) {
+  if (playerCount > EXACT_LIMIT) {
     throw new BalanceError(
-      `Too many players (${n}). Exact balancing supports up to ${EXACT_LIMIT}.`,
+      `Too many players (${playerCount}). Exact balancing supports up to ${EXACT_LIMIT}.`,
     );
   }
-
-  const ids = players.map((p) => p.id);
-  const mmr = players.map((p) => p.mmr);
-  const idToIndex = new Map(ids.map((id, i) => [id, i]));
-
-  // Keep only constraints whose both members are actually in the selected set.
-  const selected = new Set(ids);
-  const sameTeam = (options.constraints?.sameTeam ?? []).filter(
-    (c) => selected.has(c.a) && selected.has(c.b) && c.a !== c.b,
-  );
-  const oppositeTeam = (options.constraints?.oppositeTeam ?? []).filter(
-    (c) => selected.has(c.a) && selected.has(c.b) && c.a !== c.b,
-  );
-
-  // Determine the size of the anchor team (the team that always contains players[0]).
-  let anchorSizes: number[];
-  if (options.teamSize != null) {
-    if (n !== options.teamSize * 2) {
-      throw new BalanceError(
-        `teamSize=${options.teamSize} requires exactly ${options.teamSize * 2} players, got ${n}.`,
-      );
-    }
-    anchorSizes = [options.teamSize];
-  } else {
-    const floorS = Math.floor(n / 2);
-    const ceilS = Math.ceil(n / 2);
-    anchorSizes = floorS === ceilS ? [floorS] : [floorS, ceilS];
+  if (teamSize == null) {
+    return [...new Set([Math.floor(playerCount / 2), Math.ceil(playerCount / 2)])];
   }
+  if (playerCount !== teamSize * 2) {
+    throw new BalanceError(
+      `teamSize=${teamSize} requires exactly ${teamSize * 2} players, got ${playerCount}.`,
+    );
+  }
+  return [teamSize];
+}
 
-  const excluded = new Set(options.excludeKeys ?? []);
-  const seen = new Set<string>();
-  const all: TeamSplit[] = [];
-
-  const round2 = (x: number) => Math.round(x * 100) / 100;
-
-  for (const anchorSize of anchorSizes) {
-    // Team A = { index 0 } ∪ (anchorSize-1 indices chosen from 1..n-1).
-    for (const combo of combinations(n - 1, anchorSize - 1)) {
-      const inA = new Array<boolean>(n).fill(false);
+//The first player always stays on team A, so no split comes up again with its teams swapped
+function* teamAssignments(playerCount: number, sizes: number[]): Generator<boolean[]> {
+  for (const size of sizes) {
+    for (const others of combinations(playerCount - 1, size - 1)) {
+      const inA = new Array<boolean>(playerCount).fill(false);
       inA[0] = true;
-      for (const c of combo) inA[c + 1] = true;
-
-      // Constraint checks.
-      let ok = true;
-      for (const { a, b } of sameTeam) {
-        if (inA[idToIndex.get(a)!] !== inA[idToIndex.get(b)!]) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok) {
-        for (const { a, b } of oppositeTeam) {
-          if (inA[idToIndex.get(a)!] === inA[idToIndex.get(b)!]) {
-            ok = false;
-            break;
-          }
-        }
-      }
-      if (!ok) continue;
-
-      const teamA: string[] = [];
-      const teamB: string[] = [];
-      let totalA = 0;
-      let totalB = 0;
-      for (let i = 0; i < n; i++) {
-        if (inA[i]) {
-          teamA.push(ids[i]!);
-          totalA += mmr[i]!;
-        } else {
-          teamB.push(ids[i]!);
-          totalB += mmr[i]!;
-        }
-      }
-
-      const key = canonicalKey(teamA, teamB);
-      if (seen.has(key)) continue; // guards the floor/ceil overlap edge cases
-      seen.add(key);
-
-      // Both teams divide by the larger team's size (uneven lobbies aren't
-      // averaged independently, see header comment).
-      const divisor = Math.max(teamA.length, teamB.length);
-      const avgA = totalA / divisor;
-      const avgB = totalB / divisor;
-      all.push({
-        teamA,
-        teamB,
-        avgA: round2(avgA),
-        avgB: round2(avgB),
-        avgDiff: round2(Math.abs(avgA - avgB)),
-        totalA,
-        totalB,
-        key,
-      });
+      for (const i of others) inA[i + 1] = true;
+      yield inA;
     }
   }
+}
 
-  // Best-first: smallest average gap, then smallest total gap, then stable by key.
-  all.sort(
-    (x, y) =>
-      x.avgDiff - y.avgDiff ||
-      Math.abs(x.totalA - x.totalB) - Math.abs(y.totalA - y.totalB) ||
-      (x.key < y.key ? -1 : 1),
-  );
+function selectedPairs(players: BalancePlayer[], pairs: PairConstraint[] = []): IndexPair[] {
+  const indexOf = new Map(players.map((p, i) => [p.id, i]));
+  return pairs.flatMap(({ a, b }): IndexPair[] => {
+    const i = indexOf.get(a);
+    const j = indexOf.get(b);
+    return i === undefined || j === undefined || i === j ? [] : [[i, j]];
+  });
+}
 
-  const candidates = all.filter((s) => !excluded.has(s.key));
-  const maxResults = options.maxResults ?? 5;
-
+function buildSplit(players: BalancePlayer[], inA: boolean[]): TeamSplit {
+  const teamA: string[] = [];
+  const teamB: string[] = [];
+  let totalA = 0;
+  let totalB = 0;
+  players.forEach(({ id, mmr }, i) => {
+    if (inA[i]) {
+      teamA.push(id);
+      totalA += mmr;
+    } else {
+      teamB.push(id);
+      totalB += mmr;
+    }
+  });
+  //Dividing by the larger team counts a missing seat as 0, so a short team is not rated as a full one
+  const seats = Math.max(teamA.length, teamB.length);
   return {
-    candidates: candidates.slice(0, maxResults),
-    totalValid: all.length,
+    teamA,
+    teamB,
+    avgA: round2(totalA / seats),
+    avgB: round2(totalB / seats),
+    avgDiff: round2(Math.abs(totalA / seats - totalB / seats)),
+    totalA,
+    totalB,
+    key: mirrorInvariantKey(teamA, teamB),
+  };
+}
+
+function fairestFirst(x: TeamSplit, y: TeamSplit): number {
+  return (
+    x.avgDiff - y.avgDiff ||
+    Math.abs(x.totalA - x.totalB) - Math.abs(y.totalA - y.totalB) ||
+    (x.key < y.key ? -1 : 1)
+  );
+}
+
+export function balanceTeams(players: BalancePlayer[], options: BalanceOptions = {}): BalanceResult {
+  const sizes = firstTeamSizes(players.length, options.teamSize);
+  const together = selectedPairs(players, options.constraints?.sameTeam);
+  const apart = selectedPairs(players, options.constraints?.oppositeTeam);
+
+  const splits: TeamSplit[] = [];
+  for (const inA of teamAssignments(players.length, sizes)) {
+    const allowed =
+      together.every(([i, j]) => inA[i] === inA[j]) && apart.every(([i, j]) => inA[i] !== inA[j]);
+    if (allowed) splits.push(buildSplit(players, inA));
+  }
+  splits.sort(fairestFirst);
+
+  const alreadyShown = new Set(options.excludeKeys ?? []);
+  return {
+    candidates: splits.filter((s) => !alreadyShown.has(s.key)).slice(0, options.maxResults ?? 5),
+    totalValid: splits.length,
     exact: true,
   };
 }
