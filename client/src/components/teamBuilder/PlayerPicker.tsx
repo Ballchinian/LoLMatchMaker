@@ -33,8 +33,9 @@ function PickerHeader({ players, filter }: { players: Player[]; filter: PlayerFi
             <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search name"
                 placeholder="Search name..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-base text-slate-100 outline-none focus:border-indigo-500 sm:text-sm"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-base text-slate-100 sm:text-sm"
             />
             <TagFilterBar players={players} selected={tags} onToggle={toggleTag} onClear={clearTags} />
         </div>
@@ -42,19 +43,20 @@ function PickerHeader({ players, filter }: { players: Player[]; filter: PlayerFi
 }
 
 function PickerRow({ player, selected, onToggle }: { player: Player; selected: boolean; onToggle: () => void }) {
-    const boxTone = selected ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600 text-transparent';
+    const boxTone = selected ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-600';
     return (
         <button
             onClick={onToggle}
-            className={`flex w-full items-center gap-3 px-5 py-2.5 text-left transition ${
+            aria-pressed={selected}
+            className={`flex w-full items-center gap-3 px-5 py-2.5 text-left -outline-offset-2 transition ${
                 selected ? 'bg-indigo-500/10' : 'hover:bg-slate-800/40'
             }`}
         >
-            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${boxTone}`}>✓</span>
+            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${boxTone}`}>{selected && '✓'}</span>
             <span className="flex-1 min-w-0">
                 <span className="block truncate font-medium text-white">{player.displayName}</span>
                 {player.tags.length > 0 && (
-                    <span className="block truncate text-xs text-slate-500">{player.tags.join(' · ')}</span>
+                    <span className="block truncate text-xs text-slate-400">{player.tags.join(' · ')}</span>
                 )}
             </span>
             <RankBadge rank={player.rank} size="sm" />
@@ -75,7 +77,7 @@ export function PlayerPicker({ players }: { players: Player[] }) {
                     <PickerRow key={p.id} player={p} selected={selectedIds.includes(p.id)} onToggle={() => toggle(p.id)} />
                 ))}
                 {filter.visible.length === 0 && (
-                    <p className="px-5 py-6 text-sm text-slate-500">No players match the selected tags.</p>
+                    <p className="px-5 py-6 text-sm text-slate-400">No players match the selected tags.</p>
                 )}
             </div>
         </Card>

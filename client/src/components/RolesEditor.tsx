@@ -26,18 +26,19 @@ export function RolesEditor({ player }: { player: Player }) {
     return (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         <span className="flex items-center gap-2">
-            <span className="text-slate-500">Champ pool</span>
+            <span className="text-slate-400">Champ pool</span>
             <span className="flex overflow-hidden rounded-lg border border-slate-700">
             {POOLS.map((p) => (
                 <button
                 key={p.value}
                 type="button"
+                aria-pressed={player.champPool === p.value}
                 title={`${p.desc} (${fmt(p.mod)})`}
                 disabled={mut.isPending}
                 onClick={() => mut.mutate(p.value)}
-                className={`px-2 py-0.5 transition ${
+                className={`px-2 py-0.5 -outline-offset-2 outline-white transition ${
                     player.champPool === p.value
-                    ? 'bg-indigo-500 font-semibold text-white'
+                    ? 'bg-indigo-600 font-semibold text-white'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                 }`}
                 >
@@ -48,7 +49,7 @@ export function RolesEditor({ player }: { player: Player }) {
         </span>
 
         {player.mmrModifier !== 0 && (
-            <span className="text-slate-500">
+            <span className="text-slate-400">
             <span className={player.mmrModifier > 0 ? 'text-emerald-400' : 'text-amber-400'}>
                 {fmt(player.mmrModifier)}
             </span>{' '}
@@ -56,7 +57,7 @@ export function RolesEditor({ player }: { player: Player }) {
             {player.mmr})
             </span>
         )}
-        {mut.isError && <span className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
+        {mut.isError && <span role="alert" className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
         </div>
     );
 }

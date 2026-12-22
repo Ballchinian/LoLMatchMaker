@@ -20,7 +20,7 @@ function LogEntry({ command }: { command: BotCommandRecord }) {
                     {ACTION_LABEL[action]}
                     {winner ? ` (Team ${winner})` : ''} · <span className="font-semibold">{matchLabel}</span>
                 </span>
-                <span className="ml-auto text-xs text-slate-500">{new Date(createdAt).toLocaleTimeString()}</span>
+                <span className="ml-auto text-xs text-slate-400">{new Date(createdAt).toLocaleTimeString()}</span>
             </div>
             {result && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-400">{result}</p>}
         </li>
@@ -29,7 +29,7 @@ function LogEntry({ command }: { command: BotCommandRecord }) {
 
 export function CommandLog({ commands }: { commands: BotCommandRecord[] }) {
     if (commands.length === 0) {
-        return <p className="text-sm text-slate-500">No commands sent yet. Actions you run appear here with the bot's response.</p>;
+        return <p className="text-sm text-slate-400">No commands sent yet. Actions you run appear here with the bot's response.</p>;
     }
     return (
         <ul className="space-y-2">

@@ -19,14 +19,14 @@ export function RecordResult({ save, teamsReady }: { save: SaveMatch; teamsReady
                 <button className={btnGhost} disabled={disabled} onClick={() => record('B')}>
                     Team B won
                 </button>
-                <span className="text-slate-600">·</span>
+                <span className="text-slate-400">·</span>
                 <button className={btnPrimary} disabled={disabled} onClick={() => save.mutate({})}>
                     Save as pending
                 </button>
-                {!teamsReady && <span className="text-xs text-slate-500">Both teams need a player.</span>}
+                {!teamsReady && <span className="text-xs text-slate-400">Both teams need a player.</span>}
             </div>
             <SaveError save={save} />
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-400">
                 Confirming applies MMR immediately. "Save as pending" locks the matchup for confirmation later.
             </p>
         </div>

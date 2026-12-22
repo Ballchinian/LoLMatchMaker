@@ -36,7 +36,7 @@ export function OpenMatchCard({ match }: { match: MatchRecord }) {
                     )}
                     {match.name && <span className="font-semibold text-slate-200">{match.name}</span>}
                 </span>
-                <span className="text-slate-500">
+                <span className="text-slate-400">
                     created {new Date(match.createdAt).toLocaleString()} · by {match.createdByActor}
                 </span>
             </div>

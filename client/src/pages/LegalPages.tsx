@@ -14,9 +14,9 @@ function Legal({ title, children }: { title: string; children: ReactNode }) {
     return (
         <div className="mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900/50 p-8">
             <h1 className="mb-1 text-2xl font-bold text-white">{title}</h1>
-            <p className="mb-6 text-xs text-slate-500">Last updated: {LAST_UPDATED}</p>
+            <p className="mb-6 text-xs text-slate-400">Last updated: {LAST_UPDATED}</p>
             <div className="space-y-4 text-sm leading-relaxed text-slate-300">{children}</div>
-            <p className="mt-8 text-xs text-slate-500">
+            <p className="mt-8 text-xs text-slate-400">
                 Questions? Contact <a className="text-indigo-300 hover:underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.{' '}
                 See also the <Link className="text-indigo-300 hover:underline" to="/terms">Terms of Service</Link> and{' '}
                 <Link className="text-indigo-300 hover:underline" to="/privacy">Privacy Policy</Link>.

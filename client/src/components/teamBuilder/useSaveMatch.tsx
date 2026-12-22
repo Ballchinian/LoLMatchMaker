@@ -37,5 +37,5 @@ export function useSaveMatch(assign: Assignment, setNotice: (notice: string) => 
 
 export function SaveError({ save }: { save: SaveMatch }) {
     if (!save.isError) return null;
-    return <p className="mt-2 text-sm text-rose-400">{apiErrorMessage(save.error)}</p>;
+    return <p role="alert" className="mt-2 text-sm text-rose-400">{apiErrorMessage(save.error)}</p>;
 }

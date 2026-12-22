@@ -13,15 +13,15 @@ interface NameProps {
 }
 
 function PlayerSelect({
-    placeholder,
+    label,
     value,
     onChange,
     nameOf,
-}: NameProps & { placeholder: string; value: string; onChange: (id: string) => void }) {
+}: NameProps & { label: string; value: string; onChange: (id: string) => void }) {
     const { selectedIds } = useSelection();
     return (
-        <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">{placeholder}</option>
+        <select aria-label={label} className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{label}...</option>
             {selectedIds.map((id) => (
                 <option key={id} value={id}>
                     {nameOf(id)}
@@ -40,8 +40,8 @@ function AddConstraint({ nameOf }: NameProps) {
     };
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <PlayerSelect placeholder="Player A..." value={a} onChange={setA} nameOf={nameOf} />
-            <PlayerSelect placeholder="Player B..." value={b} onChange={setB} nameOf={nameOf} />
+            <PlayerSelect label="Player A" value={a} onChange={setA} nameOf={nameOf} />
+            <PlayerSelect label="Player B" value={b} onChange={setB} nameOf={nameOf} />
             <button className={btnGhost} onClick={() => add('same')} type="button">
                 Same team
             </button>
@@ -58,7 +58,12 @@ function ConstraintChips({ type, nameOf }: NameProps & { type: ConstraintType })
     return (type === 'same' ? sameTeam : oppositeTeam).map(([a, b], i) => (
         <span key={i} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${tone}`}>
             {nameOf(a)} {sign} {nameOf(b)}
-            <button onClick={() => removeConstraint(type, i)} className="text-slate-400 hover:text-white" title="Remove">
+            <button
+                onClick={() => removeConstraint(type, i)}
+                className="text-slate-400 hover:text-white"
+                aria-label={`Remove constraint on ${nameOf(a)} and ${nameOf(b)}`}
+                title="Remove"
+            >
                 ✕
             </button>
         </span>
@@ -73,7 +78,7 @@ export function Constraints({ byId }: { byId: Map<string, Player> }) {
         <Card>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Constraints</h3>
             {selectedIds.length < 2 ? (
-                <p className="text-sm text-slate-500">Select at least two players to add constraints.</p>
+                <p className="text-sm text-slate-400">Select at least two players to add constraints.</p>
             ) : (
                 <>
                     <AddConstraint nameOf={nameOf} />
@@ -81,7 +86,7 @@ export function Constraints({ byId }: { byId: Map<string, Player> }) {
                         <ConstraintChips type="same" nameOf={nameOf} />
                         <ConstraintChips type="opposite" nameOf={nameOf} />
                         {sameTeam.length === 0 && oppositeTeam.length === 0 && (
-                            <p className="text-sm text-slate-500">No constraints, fully free balancing.</p>
+                            <p className="text-sm text-slate-400">No constraints, fully free balancing.</p>
                         )}
                     </div>
                 </>

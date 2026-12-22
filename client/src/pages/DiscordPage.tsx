@@ -21,7 +21,7 @@ function Intro({ notice }: { notice: string | null }) {
     return (
         <Card>
             <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-indigo-300">Discord remote</h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-400">
                 Every /match command as a button, no typing in Discord needed. The bot executes the action in
                 your server (channels, moves, MMR) and reports back below. Admin actions skip lobby votes.
             </p>
@@ -46,7 +46,7 @@ export default function DiscordPage() {
                     Open matches ({open.length})
                 </h2>
                 {open.length === 0 && (
-                    <Card><span className="text-slate-500">No proposed or in-progress matches. Build one in the Team Builder.</span></Card>
+                    <Card><span className="text-slate-400">No proposed or in-progress matches. Build one in the Team Builder.</span></Card>
                 )}
                 {open.map((m) => (
                     <MatchRemote

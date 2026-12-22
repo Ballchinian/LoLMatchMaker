@@ -20,8 +20,9 @@ function RosterHeader({ players, filter }: { players: Player[]; filter: PlayerFi
             <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search name"
                 placeholder="Search name..."
-                className="w-40 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                className="w-40 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
             />
             <TagFilterBar players={players} selected={tags} onToggle={toggleTag} onClear={clearTags} />
         </div>
@@ -34,7 +35,7 @@ export function Roster() {
     const [historyOf, setHistoryOf] = useState<Player | null>(null);
 
     if (isLoading) return <Card>Loading roster...</Card>;
-    if (isError) return <Card><span className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
+    if (isError) return <Card><span role="alert" className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
     if (!players || players.length === 0)
         return <Card><span className="text-slate-400">No players yet. Search Riot or add one manually.</span></Card>;
 
@@ -49,7 +50,7 @@ export function Roster() {
                         <RosterRow key={p.id} player={p} position={i + 1} allTags={allTags} onOpenHistory={() => setHistoryOf(p)} />
                     ))}
                     {filter.visible.length === 0 && (
-                        <p className="px-5 py-6 text-sm text-slate-500">No players match the selected tags.</p>
+                        <p className="px-5 py-6 text-sm text-slate-400">No players match the selected tags.</p>
                     )}
                 </div>
             </Card>

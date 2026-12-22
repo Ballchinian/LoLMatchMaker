@@ -1,8 +1,9 @@
 import { useAuth } from '../../store/useAuth';
+import { Field } from '../Field';
 import type { ConnectForm } from './useConnectForm';
 
 //text-base below sm: anything under 16px makes iOS Safari zoom in on focus
-const inputCls = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-base text-slate-100 outline-none focus:border-indigo-500 sm:text-sm';
+const inputCls = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-base text-slate-100 sm:text-sm';
 
 function ConnectionStatus() {
     const { actor, serverKey, serverName } = useAuth();
@@ -22,28 +23,28 @@ function ConnectFields({ form }: { form: ConnectForm }) {
     const submitOnEnter = (e: React.KeyboardEvent) => e.key === 'Enter' && form.submit();
     return (
         <>
-            <label className="mb-1 block text-xs text-slate-400">
-                {serverKey ? 'Switch to another server key (optional)' : 'Server key (from Discord #info)'}
-            </label>
-            <input
-                autoFocus={!serverKey}
-                value={form.keyInput}
-                onChange={(e) => form.setKeyInput(e.target.value)}
-                onKeyDown={submitOnEnter}
-                className={inputCls}
-                placeholder={serverKey ? 'paste a different server key' : 'paste server key'}
-            />
-            <label className="mb-1 mt-2 block text-xs text-slate-400">Admin password (leave empty to just browse)</label>
-            <input
-                type="password"
-                autoFocus={Boolean(serverKey)}
-                value={form.password}
-                onChange={(e) => form.setPassword(e.target.value)}
-                onKeyDown={submitOnEnter}
-                className={inputCls}
-                placeholder="admin password / token"
-            />
-            {form.error && <p className="mt-1 text-xs text-rose-400">{form.error}</p>}
+            <Field label={serverKey ? 'Switch to another server key (optional)' : 'Server key (from Discord #info)'}>
+                <input
+                    autoFocus={!serverKey}
+                    value={form.keyInput}
+                    onChange={(e) => form.setKeyInput(e.target.value)}
+                    onKeyDown={submitOnEnter}
+                    className={inputCls}
+                    placeholder={serverKey ? 'paste a different server key' : 'paste server key'}
+                />
+            </Field>
+            <Field label="Admin password (leave empty to just browse)" className="mt-2">
+                <input
+                    type="password"
+                    autoFocus={Boolean(serverKey)}
+                    value={form.password}
+                    onChange={(e) => form.setPassword(e.target.value)}
+                    onKeyDown={submitOnEnter}
+                    className={inputCls}
+                    placeholder="admin password / token"
+                />
+            </Field>
+            {form.error && <p role="alert" className="mt-1 text-xs text-rose-400">{form.error}</p>}
         </>
     );
 }
@@ -76,13 +77,13 @@ export function ConnectPanel({
                     <button
                         onClick={form.submit}
                         disabled={form.busy}
-                        className="rounded-lg bg-indigo-500 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                        className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                     >
                         {form.busy ? 'Checking...' : actor ? 'Switch / reunlock' : 'Connect'}
                     </button>
                 </div>
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-slate-500">
+            <p className="mt-2 text-[11px] leading-snug text-slate-400">
                 Tip: the link in your Discord <span className="font-mono">#info</span> channel scopes the
                 site in one click, then you only need the admin password here. Use "View as player" to drop
                 admin without leaving the server.

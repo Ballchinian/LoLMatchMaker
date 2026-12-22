@@ -31,7 +31,7 @@ export default function MatchesPage() {
     });
 
     if (isLoading) return <Card>Loading match history...</Card>;
-    if (isError) return <Card><span className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
+    if (isError) return <Card><span role="alert" className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
     if (!data || data.length === 0)
         return (
             <Card>
@@ -59,7 +59,7 @@ export default function MatchesPage() {
             )}
             <Section title={`History (${earlier.length})`} tone="text-slate-400">
                 {earlier.length === 0 && (
-                    <Card><span className="text-slate-500">{latest ? 'No earlier games.' : 'No confirmed games yet.'}</span></Card>
+                    <Card><span className="text-slate-400">{latest ? 'No earlier games.' : 'No confirmed games yet.'}</span></Card>
                 )}
                 {earlier.map((m) => <HistoryCard key={m._id} match={m} />)}
             </Section>

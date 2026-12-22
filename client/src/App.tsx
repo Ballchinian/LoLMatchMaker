@@ -87,11 +87,11 @@ export default function App() {
             </main>
 
             {/* Discord's dev portal links to these; Riot requires the disclaimer. */}
-            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/60 py-4 text-xs text-slate-600">
+            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/60 py-4 text-xs text-slate-400">
                 <span>LoL Match Maker isn't endorsed by Riot Games. League of Legends © Riot Games, Inc.</span>
                 <span className="flex gap-4">
-                    <NavLink to="/terms" className="hover:text-slate-400">Terms of Service</NavLink>
-                    <NavLink to="/privacy" className="hover:text-slate-400">Privacy Policy</NavLink>
+                    <NavLink to="/terms" className="hover:text-slate-200">Terms of Service</NavLink>
+                    <NavLink to="/privacy" className="hover:text-slate-200">Privacy Policy</NavLink>
                 </span>
             </footer>
         </div>

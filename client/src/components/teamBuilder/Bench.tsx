@@ -29,13 +29,13 @@ export function Bench({ board, byId }: { board: Board; byId: Map<string, Player>
     const ids = board.bench;
     return (
         <DropZone board={board} side="bench" className="border-slate-800 bg-slate-950/30 p-3">
-            <p className="mb-2 text-xs uppercase tracking-wide text-slate-500">Bench ({ids.length})</p>
+            <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">Bench ({ids.length})</p>
             <div className="flex flex-wrap gap-2">
                 {ids.map((id) => {
                     const player = byId.get(id);
                     return player && <BenchChip key={id} board={board} player={player} />;
                 })}
-                {ids.length === 0 && <span className="text-xs text-slate-600">empty, drop or tap players here to bench them</span>}
+                {ids.length === 0 && <span className="text-xs text-slate-400">empty, drop or tap players here to bench them</span>}
             </div>
         </DropZone>
     );

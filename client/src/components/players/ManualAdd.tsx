@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage, getPlayers, injectManualPlayer } from '../../api/client';
 import { DIVISIONS, TIERS, type Division, type Tier } from '../../api/types';
 import { collectTags } from '../../lib/tags';
+import { Field, fieldLabelCls } from '../Field';
 import { NumberInput } from '../NumberInput';
 import { TagPicker } from '../TagPicker';
 import { Card, btnGhost, btnPrimary, inputCls } from '../ui';
-import { Field } from './Field';
 
 interface Rank {
     tier: Tier;
@@ -91,10 +91,20 @@ export function ManualAdd() {
                     <input className={inputCls} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="ScuttleEnjoyer" />
                 </Field>
                 <div className="flex gap-2">
-                    <button type="button" className={mode === 'rank' ? btnPrimary : btnGhost} onClick={() => setMode('rank')}>
+                    <button
+                        type="button"
+                        aria-pressed={mode === 'rank'}
+                        className={mode === 'rank' ? btnPrimary : btnGhost}
+                        onClick={() => setMode('rank')}
+                    >
                         By rank
                     </button>
-                    <button type="button" className={mode === 'mmr' ? btnPrimary : btnGhost} onClick={() => setMode('mmr')}>
+                    <button
+                        type="button"
+                        aria-pressed={mode === 'mmr'}
+                        className={mode === 'mmr' ? btnPrimary : btnGhost}
+                        onClick={() => setMode('mmr')}
+                    >
                         By raw MMR
                     </button>
                 </div>
@@ -105,13 +115,14 @@ export function ManualAdd() {
                         <NumberInput className={inputCls} value={mmr} max={6000} onChange={setMmr} />
                     </Field>
                 )}
-                <Field label="Tags (optional)">
+                <fieldset>
+                    <legend className={fieldLabelCls}>Tags (optional)</legend>
                     <TagPicker value={tags} onChange={setTags} allTags={collectTags(players ?? [])} />
-                </Field>
+                </fieldset>
                 <button type="submit" className={btnPrimary} disabled={add.isPending}>
                     {add.isPending ? 'Adding...' : 'Add player'}
                 </button>
-                {add.isError && <p className="text-sm text-rose-400">{apiErrorMessage(add.error)}</p>}
+                {add.isError && <p role="alert" className="text-sm text-rose-400">{apiErrorMessage(add.error)}</p>}
             </form>
         </Card>
     );

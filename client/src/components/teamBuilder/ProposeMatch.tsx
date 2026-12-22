@@ -22,8 +22,8 @@ function ProposalFields({ assign, byId, proposal, onChange }: FieldsProps) {
     const set = (change: Partial<Proposal>) => onChange({ ...proposal, ...change });
     return (
         <>
-            <span className="text-xs text-slate-500">I am:</span>
-            <select className={inputCls} value={proposal.proposerId} onChange={(e) => set({ proposerId: e.target.value })}>
+            <label htmlFor="proposer" className="text-xs text-slate-400">I am:</label>
+            <select id="proposer" className={inputCls} value={proposal.proposerId} onChange={(e) => set({ proposerId: e.target.value })}>
                 <option value="">Pick yourself...</option>
                 {[...assign.a, ...assign.b].map((id) => (
                     <option key={id} value={id}>
@@ -31,15 +31,21 @@ function ProposalFields({ assign, byId, proposal, onChange }: FieldsProps) {
                     </option>
                 ))}
             </select>
-            <span className="text-xs text-slate-500">Reported by:</span>
+            <label htmlFor="reported-by" className="text-xs text-slate-400">Reported by:</label>
             <input
+                id="reported-by"
                 className={`${inputCls} w-40`}
                 value={proposal.reportedBy}
                 onChange={(e) => set({ reportedBy: e.target.value })}
                 placeholder="your name (optional)"
             />
-            <span className="text-xs text-slate-500">Winner you claim:</span>
-            <select className={inputCls} value={proposal.winner} onChange={(e) => set({ winner: e.target.value as Proposal['winner'] })}>
+            <label htmlFor="claimed-winner" className="text-xs text-slate-400">Winner you claim:</label>
+            <select
+                id="claimed-winner"
+                className={inputCls}
+                value={proposal.winner}
+                onChange={(e) => set({ winner: e.target.value as Proposal['winner'] })}
+            >
                 <option value="">Undecided (not played yet)</option>
                 <option value="A">Team A</option>
                 <option value="B">Team B</option>
@@ -64,7 +70,7 @@ export function ProposeMatch({
     return (
         <div className="mt-4 border-t border-slate-800 pt-4">
             <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">Propose this match</p>
-            <p className="mb-3 text-xs text-slate-500">
+            <p className="mb-3 text-xs text-slate-400">
                 Propose this matchup as a game to play. Pick which player YOU are, non-admins can
                 have one open proposal at a time, and you can delete your own proposal from the
                 Matches tab. The lobby starts it from Discord with /match setup.
@@ -74,9 +80,9 @@ export function ProposeMatch({
                 <button className={btnPrimary} disabled={!teamsReady || !proposerId || save.isPending} onClick={propose}>
                     Propose match
                 </button>
-                {!teamsReady && <span className="text-xs text-slate-500">Both teams need a player.</span>}
+                {!teamsReady && <span className="text-xs text-slate-400">Both teams need a player.</span>}
                 {teamsReady && !proposerId && (
-                    <span className="text-xs text-slate-500">Pick which player you are.</span>
+                    <span className="text-xs text-slate-400">Pick which player you are.</span>
                 )}
             </div>
             <SaveError save={save} />

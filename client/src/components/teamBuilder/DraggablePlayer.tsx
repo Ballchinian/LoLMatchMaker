@@ -50,7 +50,8 @@ export function MoveButton({
 }) {
     return (
         <button
-            className={`hidden sm:block ${className}`}
+            className={`max-sm:not-focus:sr-only ${className}`}
+            aria-label={title}
             title={title}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {

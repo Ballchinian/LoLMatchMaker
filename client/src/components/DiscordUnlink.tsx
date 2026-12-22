@@ -13,7 +13,7 @@ export function DiscordUnlink({ player }: { player: Player }) {
     if (!player.discordUserId) return null;
 
     return (
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+        <div className="flex items-center gap-2 text-xs text-slate-400">
             <span>🔗 Discord linked</span>
             <button
                 type="button"
@@ -23,7 +23,7 @@ export function DiscordUnlink({ player }: { player: Player }) {
             >
                 {mut.isPending ? 'Unlinking...' : 'unlink'}
             </button>
-            {mut.isError && <span className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
+            {mut.isError && <span role="alert" className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
         </div>
     );
 }
