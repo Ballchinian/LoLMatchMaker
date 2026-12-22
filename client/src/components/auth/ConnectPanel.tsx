@@ -44,7 +44,7 @@ function ConnectFields({ form }: { form: ConnectForm }) {
                     placeholder="admin password / token"
                 />
             </Field>
-            {form.error && <p className="mt-1 text-xs text-rose-400">{form.error}</p>}
+            {form.error && <p role="alert" className="mt-1 text-xs text-rose-400">{form.error}</p>}
         </>
     );
 }

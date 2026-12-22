@@ -23,7 +23,7 @@ export function DiscordUnlink({ player }: { player: Player }) {
             >
                 {mut.isPending ? 'Unlinking...' : 'unlink'}
             </button>
-            {mut.isError && <span className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
+            {mut.isError && <span role="alert" className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
         </div>
     );
 }

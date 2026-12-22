@@ -31,7 +31,7 @@ export default function MatchesPage() {
     });
 
     if (isLoading) return <Card>Loading match history...</Card>;
-    if (isError) return <Card><span className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
+    if (isError) return <Card><span role="alert" className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
     if (!data || data.length === 0)
         return (
             <Card>

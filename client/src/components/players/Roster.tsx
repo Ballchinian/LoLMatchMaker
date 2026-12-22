@@ -35,7 +35,7 @@ export function Roster() {
     const [historyOf, setHistoryOf] = useState<Player | null>(null);
 
     if (isLoading) return <Card>Loading roster...</Card>;
-    if (isError) return <Card><span className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
+    if (isError) return <Card><span role="alert" className="text-rose-400">{apiErrorMessage(error)}</span></Card>;
     if (!players || players.length === 0)
         return <Card><span className="text-slate-400">No players yet. Search Riot or add one manually.</span></Card>;
 

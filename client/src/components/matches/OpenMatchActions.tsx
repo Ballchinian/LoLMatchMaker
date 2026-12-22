@@ -121,7 +121,7 @@ export function OpenMatchActions({ match }: { match: MatchRecord }) {
             ) : (
                 <WaitingNote inProgress={inProgress} />
             )}
-            {actions.error && <p className="mt-2 text-sm text-rose-400">{apiErrorMessage(actions.error)}</p>}
+            {actions.error && <p role="alert" className="mt-2 text-sm text-rose-400">{apiErrorMessage(actions.error)}</p>}
         </>
     );
 }

@@ -39,7 +39,7 @@ export function BalanceControls({
                 →B buttons still work too. On a touch screen, tap a player to pick them up, then tap Team A,
                 Team B or the bench to place them.
             </p>
-            {notice && <p className="mt-2 text-sm text-amber-300">{notice}</p>}
+            {notice && <p role="status" className="mt-2 text-sm text-amber-300">{notice}</p>}
         </Card>
     );
 }

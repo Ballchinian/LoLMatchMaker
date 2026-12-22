@@ -44,7 +44,7 @@ export function PlayerReset({ player }: { player: Player }) {
                 {reset.isPending ? 'Resetting...' : '♻️ Reset player'}
             </button>
             {summary && <span className="text-emerald-400">{summary}</span>}
-            {reset.isError && <span className="text-rose-400">{apiErrorMessage(reset.error)}</span>}
+            {reset.isError && <span role="alert" className="text-rose-400">{apiErrorMessage(reset.error)}</span>}
         </div>
     );
 }
@@ -76,7 +76,7 @@ export function DeletePlayer({ player }: { player: Player }) {
             >
                 {del.isPending ? 'Deleting...' : '🗑️ Delete player'}
             </button>
-            {del.isError && <span className="text-rose-400">{apiErrorMessage(del.error)}</span>}
+            {del.isError && <span role="alert" className="text-rose-400">{apiErrorMessage(del.error)}</span>}
         </div>
     );
 }

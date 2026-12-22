@@ -108,7 +108,7 @@ export function TagPicker({
             ))}
             <ExistingTags tags={allTags.filter((t) => !has(t))} disabled={disabled} onPick={add} />
             <NewTag disabled={disabled} onCreate={add} />
-            {error && <span className="text-xs text-rose-400">{error}</span>}
+            {error && <span role="alert" className="text-xs text-rose-400">{error}</span>}
         </div>
     );
 }

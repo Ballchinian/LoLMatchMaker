@@ -31,7 +31,13 @@ export function TagFilterBar({
         {tags.map((t) => {
             const key = t.toLowerCase();
             return (
-            <button key={key} type="button" className={chipCls(selected.has(key))} onClick={() => onToggle(key)}>
+            <button
+                key={key}
+                type="button"
+                aria-pressed={selected.has(key)}
+                className={chipCls(selected.has(key))}
+                onClick={() => onToggle(key)}
+            >
                 {t}
             </button>
             );
@@ -39,6 +45,7 @@ export function TagFilterBar({
         {untagged && (
             <button
             type="button"
+            aria-pressed={selected.has(UNTAGGED)}
             className={chipCls(selected.has(UNTAGGED))}
             onClick={() => onToggle(UNTAGGED)}
             >

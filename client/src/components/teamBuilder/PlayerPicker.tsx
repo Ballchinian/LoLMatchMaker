@@ -43,15 +43,16 @@ function PickerHeader({ players, filter }: { players: Player[]; filter: PlayerFi
 }
 
 function PickerRow({ player, selected, onToggle }: { player: Player; selected: boolean; onToggle: () => void }) {
-    const boxTone = selected ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-600 text-transparent';
+    const boxTone = selected ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-600';
     return (
         <button
             onClick={onToggle}
+            aria-pressed={selected}
             className={`flex w-full items-center gap-3 px-5 py-2.5 text-left -outline-offset-2 transition ${
                 selected ? 'bg-indigo-500/10' : 'hover:bg-slate-800/40'
             }`}
         >
-            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${boxTone}`}>✓</span>
+            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${boxTone}`}>{selected && '✓'}</span>
             <span className="flex-1 min-w-0">
                 <span className="block truncate font-medium text-white">{player.displayName}</span>
                 {player.tags.length > 0 && (

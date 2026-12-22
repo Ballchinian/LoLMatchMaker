@@ -53,7 +53,7 @@ function MmrForm({
             <button type="button" className="text-slate-400 hover:text-white" onClick={onCancel}>
                 Cancel
             </button>
-            {error && <span className="text-rose-400">{error}</span>}
+            {error && <span role="alert" className="text-rose-400">{error}</span>}
         </form>
     );
 }

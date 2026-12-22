@@ -32,6 +32,7 @@ export function RolesEditor({ player }: { player: Player }) {
                 <button
                 key={p.value}
                 type="button"
+                aria-pressed={player.champPool === p.value}
                 title={`${p.desc} (${fmt(p.mod)})`}
                 disabled={mut.isPending}
                 onClick={() => mut.mutate(p.value)}
@@ -56,7 +57,7 @@ export function RolesEditor({ player }: { player: Player }) {
             {player.mmr})
             </span>
         )}
-        {mut.isError && <span className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
+        {mut.isError && <span role="alert" className="text-rose-400">{apiErrorMessage(mut.error)}</span>}
         </div>
     );
 }

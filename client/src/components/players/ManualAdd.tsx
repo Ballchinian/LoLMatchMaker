@@ -91,10 +91,20 @@ export function ManualAdd() {
                     <input className={inputCls} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="ScuttleEnjoyer" />
                 </Field>
                 <div className="flex gap-2">
-                    <button type="button" className={mode === 'rank' ? btnPrimary : btnGhost} onClick={() => setMode('rank')}>
+                    <button
+                        type="button"
+                        aria-pressed={mode === 'rank'}
+                        className={mode === 'rank' ? btnPrimary : btnGhost}
+                        onClick={() => setMode('rank')}
+                    >
                         By rank
                     </button>
-                    <button type="button" className={mode === 'mmr' ? btnPrimary : btnGhost} onClick={() => setMode('mmr')}>
+                    <button
+                        type="button"
+                        aria-pressed={mode === 'mmr'}
+                        className={mode === 'mmr' ? btnPrimary : btnGhost}
+                        onClick={() => setMode('mmr')}
+                    >
                         By raw MMR
                     </button>
                 </div>
@@ -112,7 +122,7 @@ export function ManualAdd() {
                 <button type="submit" className={btnPrimary} disabled={add.isPending}>
                     {add.isPending ? 'Adding...' : 'Add player'}
                 </button>
-                {add.isError && <p className="text-sm text-rose-400">{apiErrorMessage(add.error)}</p>}
+                {add.isError && <p role="alert" className="text-sm text-rose-400">{apiErrorMessage(add.error)}</p>}
             </form>
         </Card>
     );

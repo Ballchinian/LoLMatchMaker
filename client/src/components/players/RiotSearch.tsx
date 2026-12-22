@@ -60,7 +60,7 @@ function InjectPlayer({ result, inject }: { result: SearchResult; inject: Return
                     {inject.isPending ? 'Injecting...' : 'Inject player'}
                 </button>
             )}
-            {inject.isError && <p className="mt-2 text-sm text-rose-400">{apiErrorMessage(inject.error)}</p>}
+            {inject.isError && <p role="alert" className="mt-2 text-sm text-rose-400">{apiErrorMessage(inject.error)}</p>}
         </div>
     );
 }
@@ -88,7 +88,7 @@ export function RiotSearch() {
                     {search.isPending ? 'Searching...' : 'Search'}
                 </button>
             </form>
-            {search.isError && <p className="mt-3 text-sm text-rose-400">{apiErrorMessage(search.error)}</p>}
+            {search.isError && <p role="alert" className="mt-3 text-sm text-rose-400">{apiErrorMessage(search.error)}</p>}
             {result && <InjectPlayer result={result} inject={inject} />}
         </Card>
     );

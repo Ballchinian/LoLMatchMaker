@@ -32,7 +32,7 @@ function ReverseResult({ id }: { id: string }) {
             >
                 {reverse.isPending ? 'Reversing...' : 'Reverse result'}
             </button>
-            {reverse.isError && <span className="text-xs text-rose-400">{apiErrorMessage(reverse.error)}</span>}
+            {reverse.isError && <span role="alert" className="text-xs text-rose-400">{apiErrorMessage(reverse.error)}</span>}
         </div>
     );
 }
