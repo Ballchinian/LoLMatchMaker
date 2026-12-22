@@ -5,8 +5,8 @@ import { Server } from '../models/Server';
 import { Player } from '../models/Player';
 import { Match } from '../models/Match';
 import { BotCommand } from '../models/BotCommand';
-import { hashPassword, newServerKey, signServerToken, verifyPassword } from '../services/passwords';
-import { env } from '../config/env';
+import { signServerToken, verifyPassword } from '../services/passwords';
+import { registerServer, registrationSchema } from '../services/serverRegistration';
 import { ApiError, asyncHandler } from '../middleware/errors';
 import { isGlobalActor, requireWriter } from '../middleware/auth';
 
@@ -41,23 +41,6 @@ function noteFailure(key: string): void {
   failures.set(key, f);
 }
 
-const registerSchema = z.object({
-  guildId: z.string().min(5).max(32),
-  guildName: z.string().min(1).max(120),
-  //Current guild owner (bot-reported) and who ran /setup, for the owner-only gate
-  ownerId: z.string().max(32).optional(),
-  invokerId: z.string().max(32).optional(),
-  //Omitted on plain reregister (channel repair): the existing password is kept
-  password: z.string().min(4).max(128).optional(),
-  //Regenerate the server key (invalidates the old one everywhere it was shared)
-  rotateKey: z.boolean().optional(),
-});
-
-/**
- * POST /api/servers/register: the bot's /setup registers (or updates) its guild.
- * GLOBAL admin / bot only (a per-server token must not touch another guild).
- * Returns the server key the website uses for this guild.
- */
 serversRouter.post(
   '/register',
   requireWriter,
@@ -65,59 +48,13 @@ serversRouter.post(
     if (!isGlobalActor(req)) {
       throw new ApiError(403, 'Only the bot may register servers.');
     }
-    const body = registerSchema.parse(req.body);
-
-    const server = await Server.findOne({ guildId: body.guildId }).exec();
-
-    /*
-        Setting the password (incl. the FIRST time), changing it, or rotating the
-        key are all takeover vectors, so they're owner-only. The current owner is
-        the stored ownerId (preferred), or (on first setup / servers registered
-        before we stored it) the bot-reported current owner.
-    */
-    const wantsSensitiveChange = Boolean(body.password) || Boolean(body.rotateKey);
-    if (wantsSensitiveChange) {
-      const owner = server?.ownerId ?? body.ownerId;
-      if (owner && body.invokerId && body.invokerId !== owner) {
-        throw new ApiError(403, 'Only the server owner can set or change the website password or rotate the server key.');
-      }
+    const request = registrationSchema.parse(req.body);
+    const { serverKey, created } = await registerServer(request);
+    if (created) {
+      res.status(201).json({ serverKey, created });
+    } else {
+      res.json({ serverKey, created, rotatedKey: Boolean(request.rotateKey) });
     }
-
-    if (!server) {
-      if (!body.password) {
-        throw new ApiError(400, 'A website admin password is required to register this server (owner only).');
-      }
-      //Hard cap on tenants (0 = unlimited). Reaping happens separately.
-      if (env.MAX_SERVERS > 0) {
-        const count = await Server.countDocuments().exec();
-        if (count >= env.MAX_SERVERS) {
-          throw new ApiError(503, 'This bot has reached its server limit. Please try again later.');
-        }
-      }
-      const created = await Server.create({
-        guildId: body.guildId,
-        guildName: body.guildName,
-        ownerId: body.ownerId,
-        serverKey: newServerKey(),
-        adminPasswordHash: hashPassword(body.password),
-        tokenVersion: 0,
-        lastActiveAt: new Date(),
-      });
-      res.status(201).json({ serverKey: created.serverKey, created: true });
-      return;
-    }
-
-    server.guildName = body.guildName;
-    if (body.ownerId) server.ownerId = body.ownerId;
-    //Rerunning /setup with a password rotates it AND logs out old sessions
-    if (body.password) {
-      server.adminPasswordHash = hashPassword(body.password);
-      server.tokenVersion += 1;
-    }
-    if (body.rotateKey) server.serverKey = newServerKey();
-    server.lastActiveAt = new Date();
-    await server.save();
-    res.json({ serverKey: server.serverKey, created: false, rotatedKey: Boolean(body.rotateKey) });
   }),
 );
 
