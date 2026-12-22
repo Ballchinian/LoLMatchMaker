@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
+import { Error as MongooseError } from 'mongoose';
 import { ZodError } from 'zod';
 import { RiotError } from '../services/riot';
 import { BalanceError } from '../services/balance';
@@ -44,6 +45,10 @@ export function errorHandler(
   }
   if (err instanceof BalanceError) {
     res.status(422).json({ error: err.message });
+    return;
+  }
+  if (err instanceof MongooseError.VersionError) {
+    res.status(409).json({ error: 'Someone else just changed this. Refresh and try again.' });
     return;
   }
   // Mongo duplicate key (reupload attempt).

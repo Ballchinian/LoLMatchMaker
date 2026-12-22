@@ -45,8 +45,6 @@ export async function confirmMatch(match: MatchDoc, winner: 'A' | 'B', actor: Ac
   const outcome = applyMatchResult(toGlicko(teamAIds), toGlicko(teamBIds), winner);
 
   recordChanges([...match.teamA, ...match.teamB], outcome.changes);
-  await updateLadder(outcome.changes, winner === 'A' ? teamAIds : teamBIds, now);
-
   match.status = 'confirmed';
   match.winner = winner;
   match.teamAAvg = Math.round(outcome.teamAAvg);
@@ -54,7 +52,9 @@ export async function confirmMatch(match: MatchDoc, winner: 'A' | 'B', actor: Ac
   match.expectedA = Math.round(outcome.expectedA * 1000) / 1000;
   match.confirmedByActor = actor;
   match.confirmedAt = now;
+  //Saving first claims the match: a second request holding an older copy fails here, before ratings move
   await match.save();
+  await updateLadder(outcome.changes, winner === 'A' ? teamAIds : teamBIds, now);
 
   const updated = await Player.find({ _id: { $in: [...teamAIds, ...teamBIds] } }).exec();
   return updated.map((p) => p.toPublic());
@@ -79,12 +79,11 @@ export async function reverseMatch(match: MatchDoc, actor: Actor): Promise<Publi
   undo(match.teamA, match.winner === 'A');
   undo(match.teamB, match.winner === 'B');
 
-  await Promise.all([...byId.values()].map((p) => p.save()));
-
   match.status = 'reversed';
   match.reversedByActor = actor;
   match.reversedAt = new Date();
   await match.save();
+  await Promise.all(players.map((p) => p.save()));
 
   return players.map((p) => p.toPublic());
 }
