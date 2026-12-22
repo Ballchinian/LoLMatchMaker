@@ -1,112 +1,80 @@
-import { MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction, type Guild } from 'discord.js';
 import type { Command } from './types';
-import { apiDeletePlayer, apiGetMatches, apiGetPlayers, apiLinkDiscord } from '../api';
+import { apiDeletePlayer, apiGetPlayers, apiLinkDiscord, type ApiPlayer } from '../api';
 import { isAdmin } from '../discord/guards';
 import { clearMemberRoles } from '../discord/roles';
+import { isInOpenMatch } from './openMatch';
+
+async function clearRoles(guild: Guild | null, discordUserId: string): Promise<void> {
+    if (!guild) return;
+    const member = await guild.members.fetch(discordUserId).catch(() => null);
+    if (member) await clearMemberRoles(guild, member).catch(() => undefined);
+}
+
+async function unlinkOther(
+    interaction: ChatInputCommandInteraction,
+    guildId: string,
+    target: ApiPlayer | undefined,
+): Promise<string> {
+    if (!(await isAdmin(interaction))) {
+        return '❌ Only admins can unlink another player. Use `/unlink` with no option to unlink yourself.';
+    }
+    if (!target) return '❌ Player not found.';
+    const { discordUserId } = target;
+    await apiLinkDiscord(guildId, target.id, null);
+    if (discordUserId) await clearRoles(interaction.guild, discordUserId);
+    return `✔️ Unlinked **${target.displayName}**${discordUserId ? ' and removed their roles' : ''}.`;
+}
+
+async function unlinkSelf(
+    interaction: ChatInputCommandInteraction,
+    guildId: string,
+    mine: ApiPlayer | undefined,
+): Promise<string> {
+    const { guild, user } = interaction;
+    if (!mine) {
+        await clearRoles(guild, user.id);
+        return "You weren't linked to a player, cleared any leftover roles. Run /link to connect the right player.";
+    }
+    const inOpenMatch = await isInOpenMatch(guildId, mine, user.id);
+    if (mine.gamesPlayed === 0 && !inOpenMatch) {
+        await apiDeletePlayer(guildId, mine.id);
+        await clearRoles(guild, user.id);
+        return `✔️ Removed **${mine.displayName}** from the roster and unlinked you. Run /link to add yourself again.`;
+    }
+    if (!(await isAdmin(interaction))) {
+        return `❌ You've already played games${inOpenMatch ? ' / have an open match' : ''}, so you can't remove yourself, ask an admin.`;
+    }
+    await apiLinkDiscord(guildId, mine.id, null);
+    await clearRoles(guild, user.id);
+    return `✔️ Unlinked you from **${mine.displayName}** (ladder history kept; delete it from the website if needed).`;
+}
 
 export const unlink: Command = {
     data: new SlashCommandBuilder()
         .setName('unlink')
         .setDescription('Unlink yourself (removes the entry if you have no games yet); admins can unlink anyone')
         .addStringOption((o) =>
-        o
-            .setName('player')
-            .setDescription('(admin) the player to unlink')
-            .setRequired(false)
-            .setAutocomplete(true),
+            o
+                .setName('player')
+                .setDescription('(admin) the player to unlink')
+                .setRequired(false)
+                .setAutocomplete(true),
         ),
 
     async execute(interaction) {
-        const guildId = interaction.guildId;
+        const { guildId } = interaction;
         if (!guildId) {
             await interaction.reply({ content: '❌ Use this in a server.', flags: MessageFlags.Ephemeral });
             return;
         }
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        const playerOpt = interaction.options.getString('player');
+        const chosenId = interaction.options.getString('player');
         const players = await apiGetPlayers(guildId);
-
-        //Admin path: unlink a chosen player.
-        if (playerOpt) {
-            if (!(await isAdmin(interaction))) {
-                await interaction.editReply('❌ Only admins can unlink another player. Use `/unlink` with no option to unlink yourself.');
-                return;
-            }
-            const target = players.find((p) => p.id === playerOpt);
-            if (!target) {
-                await interaction.editReply('❌ Player not found.');
-                return;
-            }
-            const oldDiscordId = target.discordUserId;
-            await apiLinkDiscord(guildId, target.id, null);
-            if (oldDiscordId && interaction.guild) {
-                const member = await interaction.guild.members.fetch(oldDiscordId).catch(() => null);
-                if (member) await clearMemberRoles(interaction.guild, member).catch(() => undefined);
-            }
-            await interaction.editReply(`✔️ Unlinked **${target.displayName}**${oldDiscordId ? ' and removed their roles' : ''}.`);
-            return;
-        }
-
-        //Self path: unlink whatever player the invoking account is on.
-        const mine = players.find((p) => p.discordUserId === interaction.user.id);
-        if (!mine) {
-        //Not linked, still strip any leftover roles (e.g. from an old overwrite).
-        if (interaction.guild) {
-            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
-            if (member) await clearMemberRoles(interaction.guild, member).catch(() => undefined);
-        }
-        await interaction.editReply(
-            "You weren't linked to a player, cleared any leftover roles. Run /link to connect the right player.",
-        );
-        return;
-        }
-
-        /*
-            Unlink = remove yourself. A "clean" player (no games, no open match)
-            is fully DELETED. There's no ladder history to keep, and this stops
-            unlink/relink alias churn. Once you've played (or have an open match)
-            your record can't be self-removed: a non-admin is told to ask an
-            admin; an admin self-unlinks WITHOUT deleting, so the ladder history
-            survives.
-        */
-        const matches = await apiGetMatches(guildId).catch(() => []);
-        const inOpenMatch = matches.some(
-            (m) =>
-                (m.status === 'pending' || m.status === 'inProgress') &&
-                ([...m.teamA, ...m.teamB].some((e) => e.player === mine.id) ||
-                    m.proposedByDiscordId === interaction.user.id),
-        );
-        const clean = mine.gamesPlayed === 0 && !inOpenMatch;
-
-        const clearRoles = async () => {
-            if (!interaction.guild) return;
-            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
-            if (member) await clearMemberRoles(interaction.guild, member).catch(() => undefined);
-        };
-
-        if (clean) {
-            //Fresh entry → remove it entirely.
-            await apiDeletePlayer(guildId, mine.id);
-            await clearRoles();
-            await interaction.editReply(
-                `✔️ Removed **${mine.displayName}** from the roster and unlinked you. Run /link to add yourself again.`,
-            );
-            return;
-        }
-
-        //Has history / an open match → can't be deleted.
-        if (!(await isAdmin(interaction))) {
-            await interaction.editReply(
-                `❌ You've already played games${inOpenMatch ? ' / have an open match' : ''}, so you can't remove yourself, ask an admin.`,
-            );
-            return;
-        }
-        //Admin self-unlink keeps the player + its ladder history.
-        await apiLinkDiscord(guildId, mine.id, null);
-        await clearRoles();
-        await interaction.editReply(
-            `✔️ Unlinked you from **${mine.displayName}** (ladder history kept; delete it from the website if needed).`,
-        );
+        const reply = chosenId
+            ? await unlinkOther(interaction, guildId, players.find((p) => p.id === chosenId))
+            : await unlinkSelf(interaction, guildId, players.find((p) => p.discordUserId === interaction.user.id));
+        await interaction.editReply(reply);
     },
 
     async autocomplete(interaction) {
@@ -115,13 +83,13 @@ export const unlink: Command = {
             return;
         }
         const focused = interaction.options.getFocused().toLowerCase();
-        //Tight budget: autocomplete must answer within ~3s or the token dies.
+        //Discord drops an autocomplete that takes longer than about 3 seconds
         const players = await apiGetPlayers(interaction.guildId, 2_000).catch(() => []);
         const choices = players
-        .filter((p) => p.discordUserId) // only linked players can be unlinked
-        .filter((p) => p.displayName.toLowerCase().includes(focused))
-        .slice(0, 25)
-        .map((p) => ({ name: p.displayName.slice(0, 100), value: p.id }));
+            .filter((p) => p.discordUserId)
+            .filter((p) => p.displayName.toLowerCase().includes(focused))
+            .slice(0, 25)
+            .map((p) => ({ name: p.displayName.slice(0, 100), value: p.id }));
         await interaction.respond(choices);
     },
 };

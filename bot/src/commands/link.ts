@@ -1,24 +1,67 @@
-import { MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 import type { Command } from './types';
-import {
-    apiGetMatches,
-    apiGetPlayers,
-    apiInjectRiotPlayer,
-    apiLinkDiscord,
-} from '../api';
+import { apiGetPlayers, apiInjectRiotPlayer, apiLinkDiscord, type ApiPlayer } from '../api';
 import { syncMemberRoles } from '../discord/roles';
-
-/*
-    One onboarding command. The `player` option autocompletes existing UNLINKED
-    players; if you type a Riot ID (Name#Tag) that isn't on the roster yet, it
-    offers a "Create & link" choice that creates the player from Riot on submit
-    (the Riot lookup runs here, NOT during autocomplete, which has a ~3s budget).
-    Either way you end up linked, and link is 1:1 per server, so a person can
-    only ever hold one self-created player at a time.
-*/
+import { isInOpenMatch } from './openMatch';
 
 //Marks an autocomplete value as "create this Riot ID" rather than an existing id.
 const CREATE_PREFIX = 'new:';
+
+//Moving to a fresh account after playing would dodge a bad MMR streak
+async function hasPlayed(guildId: string, player: ApiPlayer, discordUserId: string): Promise<boolean> {
+    const inOpenMatch = await isInOpenMatch(guildId, player, discordUserId);
+    return inOpenMatch || player.gamesPlayed > 0;
+}
+
+async function createPlayer(guildId: string, riotId: string, discordUserId: string): Promise<string> {
+    const hash = riotId.lastIndexOf('#');
+    if (hash <= 0 || hash === riotId.length - 1) {
+        throw new Error('To create a new player, type your Riot ID as `Name#Tag`, e.g. `Faker#KR1`.');
+    }
+    const gameName = riotId.slice(0, hash).trim();
+    const tagLine = riotId.slice(hash + 1).trim();
+    try {
+        return (await apiInjectRiotPlayer(guildId, gameName, tagLine, discordUserId)).id;
+    } catch (err) {
+        if (!/already/i.test((err as Error).message)) throw err;
+        throw new Error('That Riot account is already on the roster. Start typing its name and pick it from the list instead.');
+    }
+}
+
+async function grantRoles({ guild, user }: ChatInputCommandInteraction, player: ApiPlayer): Promise<string> {
+    if (!guild) return '';
+    const member = await guild.members.fetch(user.id);
+    const rank = await syncMemberRoles(guild, member, player.rank.tier);
+    return ` You now have access and the **${rank}** role.`;
+}
+
+async function linkTo(interaction: ChatInputCommandInteraction, guildId: string, choice: string): Promise<string> {
+    const userId = interaction.user.id;
+    const creating = choice.startsWith(CREATE_PREFIX);
+    const current = (await apiGetPlayers(guildId)).find((p) => p.discordUserId === userId);
+    const locked = current ? await hasPlayed(guildId, current, userId) : false;
+    if (current && locked && current.id !== choice) {
+        return (
+            `❌ You've already played on **${current.displayName}**, so you can't switch your link to another account` +
+            ` (that would dodge your MMR). Ask an admin if you genuinely need to move it.`
+        );
+    }
+
+    const targetId = creating
+        ? await createPlayer(guildId, choice.slice(CREATE_PREFIX.length).trim(), userId)
+        : choice;
+    const moving = current && current.id !== targetId;
+    if (moving) await apiLinkDiscord(guildId, current.id, null);
+    const player = await apiLinkDiscord(guildId, targetId, userId);
+
+    const createdNote = creating ? ' (new player created)' : '';
+    const movedNote = moving ? ` (moved from **${current.displayName}**)` : '';
+    const roleNote = await grantRoles(interaction, player);
+    const poolNote = creating
+        ? ` Champ pool auto-detected as **${player.champPool}**. Change it with /update.`
+        : '';
+    return `✔️ Linked to **${player.displayName}**${createdNote}${movedNote}.${roleNote}${poolNote}`;
+}
 
 export const link: Command = {
     data: new SlashCommandBuilder()
@@ -33,112 +76,20 @@ export const link: Command = {
         ),
 
     async execute(interaction) {
-        const guildId = interaction.guildId;
+        const { guildId } = interaction;
         if (!guildId) {
             await interaction.reply({ content: '❌ Use this in a server.', flags: MessageFlags.Ephemeral });
             return;
         }
         const choice = interaction.options.getString('player', true);
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-
         try {
-            const players = await apiGetPlayers(guildId);
-
-            /*
-                Anti-hop guard: if this Discord account is already on a player that
-                has PLAYED (or is in an open match), you can't switch it to a
-                different player. That's how someone dodges a bad MMR streak by
-                jumping to a fresh account. You can only switch while your current
-                account is still clean (0 games, no open match). Admins move links
-                via the website.
-            */
-            const current = players.find((p) => p.discordUserId === interaction.user.id);
-            let currentLocked = false;
-            if (current) {
-                const matches = await apiGetMatches(guildId).catch(() => []);
-                const inOpenMatch = matches.some(
-                    (m) =>
-                        (m.status === 'pending' || m.status === 'inProgress') &&
-                        ([...m.teamA, ...m.teamB].some((e) => e.player === current.id) ||
-                            m.proposedByDiscordId === interaction.user.id),
-                );
-                currentLocked = current.gamesPlayed > 0 || inOpenMatch;
-            }
-            const blockSwitch = async () => {
-                await interaction.editReply(
-                    `❌ You've already played on **${current!.displayName}**, so you can't switch your link to another account` +
-                        ` (that would dodge your MMR). Ask an admin if you genuinely need to move it.`,
-                );
-            };
-
-            //Resolve the target player id: either an existing one, or create from Riot.
-            let targetId: string;
-            let createdNote = '';
-            if (choice.startsWith(CREATE_PREFIX)) {
-                //Creating a new player is always a "switch" away from current.
-                if (currentLocked) {
-                    await blockSwitch();
-                    return;
-                }
-                const riotId = choice.slice(CREATE_PREFIX.length).trim();
-                const hash = riotId.lastIndexOf('#');
-                if (hash <= 0 || hash === riotId.length - 1) {
-                    await interaction.editReply('❌ To create a new player, type your Riot ID as `Name#Tag`, e.g. `Faker#KR1`.');
-                    return;
-                }
-                const gameName = riotId.slice(0, hash).trim();
-                const tagLine = riotId.slice(hash + 1).trim();
-                try {
-                    const created = await apiInjectRiotPlayer(guildId, gameName, tagLine, interaction.user.id);
-                    targetId = created.id;
-                    createdNote = ' (new player created)';
-                } catch (err) {
-                    if (/already/i.test((err as Error).message)) {
-                        await interaction.editReply(
-                            '❌ That Riot account is already on the roster. Start typing its name and pick it from the list instead.',
-                        );
-                        return;
-                    }
-                    throw err;
-                }
-            } else {
-                targetId = choice;
-            }
-
-            //Switching to a different existing player while locked is the hop we block.
-            let movedFrom = '';
-            if (current && current.id !== targetId) {
-                if (currentLocked) {
-                    await blockSwitch();
-                    return;
-                }
-                await apiLinkDiscord(guildId, current.id, null);
-                movedFrom = current.displayName;
-            }
-
-            const player = await apiLinkDiscord(guildId, targetId, interaction.user.id);
-
-            let roleNote = '';
-            if (interaction.guild) {
-                const member = await interaction.guild.members.fetch(interaction.user.id);
-                const rank = await syncMemberRoles(interaction.guild, member, player.rank.tier);
-                roleNote = ` You now have access and the **${rank}** role.`;
-            }
-            const movedNote = movedFrom ? ` (moved from **${movedFrom}**)` : '';
-            //Champ pool is auto-detected from recent ranked play; /update changes it.
-            const poolNote = createdNote
-                ? ` Champ pool auto-detected as **${player.champPool}**. Change it with /update.`
-                : '';
-            await interaction.editReply(
-                `✔️ Linked to **${player.displayName}**${createdNote}${movedNote}.${roleNote}${poolNote}`,
-            );
+            await interaction.editReply(await linkTo(interaction, guildId, choice));
         } catch (err) {
             await interaction.editReply(`❌ ${(err as Error).message}`);
         }
     },
 
-    //Autocomplete: unlinked players matching the input, plus a "Create & link"
-    //option when the input looks like a Riot ID not already on the roster.
     async autocomplete(interaction) {
         if (!interaction.guildId) {
             await interaction.respond([]);
@@ -146,7 +97,7 @@ export const link: Command = {
         }
         const focused = interaction.options.getFocused();
         const lower = focused.toLowerCase();
-        //Tight budget: autocomplete must answer within ~3s or the token dies.
+        //Discord drops an autocomplete that takes longer than about 3 seconds
         const players = await apiGetPlayers(interaction.guildId, 2_000).catch(() => []);
         const unlinked = players.filter((p) => !p.discordUserId);
         const matches = unlinked.filter((p) => p.displayName.toLowerCase().includes(lower));
@@ -155,7 +106,6 @@ export const link: Command = {
             .slice(0, 24)
             .map((p) => ({ name: `${p.displayName} (${p.rank.label})`.slice(0, 100), value: p.id }));
 
-        //Offer the create path when they've typed a Riot ID we don't already have.
         const looksLikeRiotId = focused.includes('#') && !focused.endsWith('#') && !focused.startsWith('#');
         const exactExists = unlinked.some((p) => p.displayName.toLowerCase() === lower);
         if (looksLikeRiotId && !exactExists) {
