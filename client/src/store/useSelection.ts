@@ -7,7 +7,7 @@ interface SelectionState {
     selectedIds: string[];
     sameTeam: Pair[];
     oppositeTeam: Pair[];
-    //Canonical keys of splits already shown, so rerolls avoid repeats.
+    //Splits already shown, so a reroll does not repeat them
     excludeKeys: string[];
 
     toggle: (id: string) => void;
@@ -38,7 +38,6 @@ export const useSelection = create<SelectionState>((set) => ({
     toggle: (id) =>
         set((s) => {
         if (s.selectedIds.includes(id)) {
-            //Deselecting: also drop any constraints referencing this player.
             return {
             selectedIds: s.selectedIds.filter((x) => x !== id),
             sameTeam: dropPairsWith(s.sameTeam, id),
@@ -64,7 +63,7 @@ export const useSelection = create<SelectionState>((set) => ({
         const list = type === 'same' ? s.sameTeam : s.oppositeTeam;
         if (list.some((p) => samePair(p, a, b))) return s;
         const pair: Pair = [a, b];
-        //A pair can't be both same-team and opposite-team; keep them mutually exclusive.
+        //A pair cannot be both together and apart
         return type === 'same'
             ? {
                 sameTeam: [...s.sameTeam, pair],

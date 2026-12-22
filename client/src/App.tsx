@@ -43,7 +43,6 @@ function NavTab({ to, children }: { to: string; children: ReactNode }) {
 }
 
 export default function App() {
-    //The Discord remote tab is admin-only
     const privileged = usePrivileged();
     return (
         <div className="mx-auto flex min-h-full max-w-6xl flex-col px-4">
@@ -74,7 +73,6 @@ export default function App() {
             <main className="flex-1 pb-16">
                 <Routes>
                 <Route path="/" element={<Navigate to="/players" replace />} />
-                {/* Magic link from the Discord #info channel: scope to a server, then redirect. */}
                 <Route path="/s/:key" element={<ServerLink />} />
                 <Route path="/players" element={<PlayersPage />} />
                 <Route path="/build" element={<TeamBuilderPage />} />
@@ -86,7 +84,7 @@ export default function App() {
                 </Routes>
             </main>
 
-            {/* Discord's dev portal links to these; Riot requires the disclaimer. */}
+            {/* Riot requires this notice, and Discord's developer portal links to these pages */}
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/60 py-4 text-xs text-slate-400">
                 <span>LoL Match Maker isn't endorsed by Riot Games. League of Legends © Riot Games, Inc.</span>
                 <span className="flex gap-4">

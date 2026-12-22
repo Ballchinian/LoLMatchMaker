@@ -1,4 +1,4 @@
-// Mirrors the backend's public response shapes.
+//Mirrors the server's public response shapes
 
 export const TIERS = [
     'IRON',
@@ -56,17 +56,16 @@ export interface Player {
     region: string;
     seedMMR: number;
     mmr: number;
-    /** Glicko rating deviation: how unsettled the MMR is (75 = veteran ... 300 = unknown). */
+    //Rating uncertainty, 75..300
     rd: number;
     wins: number;
     losses: number;
     gamesPlayed: number;
     tags: string[];
-    /** Champion-pool depth: one-tricks are ban-able in tournaments. */
     champPool: ChampPool;
-    /** Champ-pool modifier: -200 ... 0 (roles played no longer adjusts MMR). */
+    //-200, -75 or 0
     mmrModifier: number;
-    /** Adjusted MMR (mmr + modifier): what users see and what balancing uses. */
+    //mmr + mmrModifier: shown and used for balancing
     effectiveMmr: number;
     discordUserId?: string;
     rank: RankInfo;
@@ -138,14 +137,14 @@ export interface MatchRecord {
     winner: 'A' | 'B' | null;
     proposedWinner?: 'A' | 'B' | null;
     reportedBy?: string;
-    /** Roster player id of the (non-admin) proposer, if they identified themself. */
+    //Set only on visitors' proposals
     proposedByPlayer?: string | null;
-    /** Set while inProgress; the bot expires games after ~2 hours. */
+    //Set while inProgress; the match expires about 2 hours later
     startedAt?: string | null;
     teamAAvg?: number;
     teamBAvg?: number;
     expectedA?: number;
-    /** Legacy: only on matches confirmed under the old Elo system. */
+    //Only on matches from before Glicko
     kFactor?: number;
     createdByActor: CreatorActor;
     confirmedByActor?: Actor;
@@ -162,11 +161,9 @@ export interface HealthInfo {
     writeProtection: 'on' | 'off';
 }
 
-/** One queued/finished Discord-tab command (mirrors the backend BotCommand). */
 export interface BotCommandRecord {
     _id: string;
-    //'cleanup' is server-enqueued after a website confirm/cancel/delete of an
-    //active game (return players to Lobby); it has no button here.
+    //'cleanup' is queued by the server, never by a button
     action: 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup';
     match: string;
     matchLabel: string;
@@ -176,7 +173,6 @@ export interface BotCommandRecord {
     createdAt: string;
 }
 
-/** Before/after view returned by the player/server reset endpoints. */
 export interface ResetView {
     displayName: string;
     mmr: number;
