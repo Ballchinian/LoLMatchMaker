@@ -62,7 +62,7 @@ botCommandsRouter.post(
     const command = await BotCommand.findOneAndUpdate(
       { status: 'queued' },
       { $set: { status: 'running' } },
-      { sort: { createdAt: 1 }, new: true },
+      { sort: { createdAt: 1 }, returnDocument: 'after' },
     )
       .lean()
       .exec();
