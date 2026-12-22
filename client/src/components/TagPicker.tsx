@@ -10,6 +10,7 @@ function TagChip({ tag, disabled, onRemove }: { tag: string; disabled: boolean; 
                 type="button"
                 className="text-slate-500 hover:text-rose-300"
                 onClick={onRemove}
+                aria-label={`Remove tag ${tag}`}
                 title="Remove tag"
                 disabled={disabled}
             >
@@ -27,6 +28,7 @@ function ExistingTags({ tags, disabled, onPick }: { tags: string[]; disabled: bo
             disabled={disabled}
             onChange={(e) => onPick(e.target.value)}
             className="rounded-full border border-dashed border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-slate-400 outline-none focus:border-indigo-500"
+            aria-label="Apply an existing tag"
             title="Apply an existing tag"
         >
             <option value="">+ tag...</option>
@@ -71,6 +73,7 @@ function NewTag({ disabled, onCreate }: { disabled: boolean; onCreate: (tag: str
                 if (e.key === 'Escape') setDraft(null);
             }}
             onBlur={create}
+            aria-label="New tag"
             placeholder="new tag"
             disabled={disabled}
             className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 outline-none focus:border-indigo-400"

@@ -51,6 +51,7 @@ export function MoveButton({
     return (
         <button
             className={`hidden sm:block ${className}`}
+            aria-label={title}
             title={title}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {

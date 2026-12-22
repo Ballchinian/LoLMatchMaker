@@ -13,15 +13,15 @@ interface NameProps {
 }
 
 function PlayerSelect({
-    placeholder,
+    label,
     value,
     onChange,
     nameOf,
-}: NameProps & { placeholder: string; value: string; onChange: (id: string) => void }) {
+}: NameProps & { label: string; value: string; onChange: (id: string) => void }) {
     const { selectedIds } = useSelection();
     return (
-        <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">{placeholder}</option>
+        <select aria-label={label} className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{label}...</option>
             {selectedIds.map((id) => (
                 <option key={id} value={id}>
                     {nameOf(id)}
@@ -40,8 +40,8 @@ function AddConstraint({ nameOf }: NameProps) {
     };
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <PlayerSelect placeholder="Player A..." value={a} onChange={setA} nameOf={nameOf} />
-            <PlayerSelect placeholder="Player B..." value={b} onChange={setB} nameOf={nameOf} />
+            <PlayerSelect label="Player A" value={a} onChange={setA} nameOf={nameOf} />
+            <PlayerSelect label="Player B" value={b} onChange={setB} nameOf={nameOf} />
             <button className={btnGhost} onClick={() => add('same')} type="button">
                 Same team
             </button>
@@ -58,7 +58,12 @@ function ConstraintChips({ type, nameOf }: NameProps & { type: ConstraintType })
     return (type === 'same' ? sameTeam : oppositeTeam).map(([a, b], i) => (
         <span key={i} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${tone}`}>
             {nameOf(a)} {sign} {nameOf(b)}
-            <button onClick={() => removeConstraint(type, i)} className="text-slate-400 hover:text-white" title="Remove">
+            <button
+                onClick={() => removeConstraint(type, i)}
+                className="text-slate-400 hover:text-white"
+                aria-label={`Remove constraint on ${nameOf(a)} and ${nameOf(b)}`}
+                title="Remove"
+            >
                 ✕
             </button>
         </span>

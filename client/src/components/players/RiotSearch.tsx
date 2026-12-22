@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage, injectRiotPlayer, searchPlayer } from '../../api/client';
 import type { SearchResult } from '../../api/types';
+import { Field } from '../Field';
 import { Card, btnGhost, btnPrimary, inputCls } from '../ui';
-import { Field } from './Field';
 
 function rankSummary({ rank, recent }: SearchResult['profile']): string {
     const standing = rank ? `${rank.tier} ${rank.division} · ${rank.leaguePoints} LP` : 'Unranked';

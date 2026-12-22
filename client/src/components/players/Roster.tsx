@@ -20,6 +20,7 @@ function RosterHeader({ players, filter }: { players: Player[]; filter: PlayerFi
             <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search name"
                 placeholder="Search name..."
                 className="w-40 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
             />

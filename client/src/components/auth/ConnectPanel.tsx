@@ -1,4 +1,5 @@
 import { useAuth } from '../../store/useAuth';
+import { Field } from '../Field';
 import type { ConnectForm } from './useConnectForm';
 
 //text-base below sm: anything under 16px makes iOS Safari zoom in on focus
@@ -22,27 +23,27 @@ function ConnectFields({ form }: { form: ConnectForm }) {
     const submitOnEnter = (e: React.KeyboardEvent) => e.key === 'Enter' && form.submit();
     return (
         <>
-            <label className="mb-1 block text-xs text-slate-400">
-                {serverKey ? 'Switch to another server key (optional)' : 'Server key (from Discord #info)'}
-            </label>
-            <input
-                autoFocus={!serverKey}
-                value={form.keyInput}
-                onChange={(e) => form.setKeyInput(e.target.value)}
-                onKeyDown={submitOnEnter}
-                className={inputCls}
-                placeholder={serverKey ? 'paste a different server key' : 'paste server key'}
-            />
-            <label className="mb-1 mt-2 block text-xs text-slate-400">Admin password (leave empty to just browse)</label>
-            <input
-                type="password"
-                autoFocus={Boolean(serverKey)}
-                value={form.password}
-                onChange={(e) => form.setPassword(e.target.value)}
-                onKeyDown={submitOnEnter}
-                className={inputCls}
-                placeholder="admin password / token"
-            />
+            <Field label={serverKey ? 'Switch to another server key (optional)' : 'Server key (from Discord #info)'}>
+                <input
+                    autoFocus={!serverKey}
+                    value={form.keyInput}
+                    onChange={(e) => form.setKeyInput(e.target.value)}
+                    onKeyDown={submitOnEnter}
+                    className={inputCls}
+                    placeholder={serverKey ? 'paste a different server key' : 'paste server key'}
+                />
+            </Field>
+            <Field label="Admin password (leave empty to just browse)" className="mt-2">
+                <input
+                    type="password"
+                    autoFocus={Boolean(serverKey)}
+                    value={form.password}
+                    onChange={(e) => form.setPassword(e.target.value)}
+                    onKeyDown={submitOnEnter}
+                    className={inputCls}
+                    placeholder="admin password / token"
+                />
+            </Field>
             {form.error && <p className="mt-1 text-xs text-rose-400">{form.error}</p>}
         </>
     );

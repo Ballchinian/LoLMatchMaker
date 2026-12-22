@@ -55,7 +55,7 @@ function ConfirmWinner({ busy, onAction }: RemoteProps) {
             <button className={btnSlate} disabled={busy} onClick={() => choose()}>
                 🔎 Auto-detect
             </button>
-            <button className="text-xs text-slate-400 hover:text-white" onClick={() => setOpen(false)}>
+            <button className="text-xs text-slate-400 hover:text-white" aria-label="Cancel" title="Cancel" onClick={() => setOpen(false)}>
                 ✕
             </button>
         </span>
