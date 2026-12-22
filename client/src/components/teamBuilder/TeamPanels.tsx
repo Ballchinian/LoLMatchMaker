@@ -2,6 +2,35 @@ import type { Player } from '../../api/types';
 import { RankBadge } from '../RankBadge';
 import { Value, type Side } from './shared';
 
+function MoveButton({
+    title,
+    className,
+    onMove,
+    children,
+}: {
+    title: string;
+    className: string;
+    onMove: () => void;
+    children: string;
+}) {
+    return (
+        <button
+            className={`hidden sm:block ${className}`}
+            title={title}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+                //The row behind the button would take the click as a tap and pick the player up
+                e.stopPropagation();
+                onMove();
+            }}
+        >
+            {children}
+        </button>
+    );
+}
+
+const ROW_BUTTON = 'rounded border border-slate-700 px-1.5 text-xs text-slate-400 hover:text-white';
+
 //One team's drop zone: its roster, average, and per-row move buttons.
 export function TeamPanel({
     label,
@@ -73,22 +102,12 @@ export function TeamPanel({
                 <span className="flex-1 truncate text-sm text-slate-200">{p.displayName}</span>
                 <RankBadge rank={p.rank} size="sm" />
                 <Value player={p} />
-                <button
-                    className="hidden rounded border border-slate-700 px-1.5 text-xs text-slate-400 hover:text-white sm:block"
-                    title={`Move to ${other === 'a' ? 'Team A' : 'Team B'}`}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => onMove(id, other)}
-                >
+                <MoveButton className={ROW_BUTTON} title={`Move to ${other === 'a' ? 'Team A' : 'Team B'}`} onMove={() => onMove(id, other)}>
                     ⇄
-                </button>
-                <button
-                    className="hidden rounded border border-slate-700 px-1.5 text-xs text-slate-400 hover:text-white sm:block"
-                    title="Send to bench"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => onMove(id, 'bench')}
-                >
+                </MoveButton>
+                <MoveButton className={ROW_BUTTON} title="Send to bench" onMove={() => onMove(id, 'bench')}>
                     ↧
-                </button>
+                </MoveButton>
                 </li>
             );
             })}
@@ -153,22 +172,12 @@ export function Bench({
                 >
                 <span className="text-slate-200">{p.displayName}</span>
                 <span className="text-indigo-300">{p.effectiveMmr}</span>
-                <button
-                    className="hidden text-sky-400 hover:text-sky-300 sm:block"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => onMove(id, 'a')}
-                    title="To Team A"
-                >
+                <MoveButton className="text-sky-400 hover:text-sky-300" title="To Team A" onMove={() => onMove(id, 'a')}>
                     →A
-                </button>
-                <button
-                    className="hidden text-rose-400 hover:text-rose-300 sm:block"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => onMove(id, 'b')}
-                    title="To Team B"
-                >
+                </MoveButton>
+                <MoveButton className="text-rose-400 hover:text-rose-300" title="To Team B" onMove={() => onMove(id, 'b')}>
                     →B
-                </button>
+                </MoveButton>
                 </span>
             );
             })}
