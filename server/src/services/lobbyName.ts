@@ -1,4 +1,4 @@
-/** Fun, memorable two-word lobby names for matches (e.g. "Feral Scuttle"). */
+import { Match } from '../models/Match';
 
 const ADJECTIVES = [
   'Brave', 'Swift', 'Mighty', 'Sneaky', 'Feral', 'Cosmic', 'Ancient', 'Savage',
@@ -20,7 +20,19 @@ function pick<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]!;
 }
 
-/** A single random "Adjective Noun" name. ~1600 combinations. */
-export function randomLobbyName(): string {
+function randomLobbyName(): string {
   return `${pick(ADJECTIVES)} ${pick(NOUNS)}`;
+}
+
+export async function uniqueLobbyName(guildId: string | null): Promise<string> {
+  const open = await Match.find({ status: { $in: ['pending', 'inProgress'] }, guildId })
+    .select('name')
+    .lean()
+    .exec();
+  const taken = new Set(open.map((m) => m.name).filter(Boolean));
+  for (let i = 0; i < 25; i++) {
+    const candidate = randomLobbyName();
+    if (!taken.has(candidate)) return candidate;
+  }
+  return `${randomLobbyName()} ${Math.floor(Math.random() * 1000)}`;
 }
