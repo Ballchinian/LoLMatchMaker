@@ -36,7 +36,7 @@ function useRiotSearch() {
         onSuccess: setResult,
     });
     const inject = useMutation({
-        mutationFn: () => injectRiotPlayer(gameName.trim(), tagLine.trim()),
+        mutationFn: ({ gameName, tagLine }: SearchResult['profile']) => injectRiotPlayer(gameName, tagLine),
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: ['players'] });
             setResult(null);
@@ -56,7 +56,7 @@ function InjectPlayer({ result, inject }: { result: SearchResult; inject: Return
                     Already injected. Players can't be reuploaded.
                 </p>
             ) : (
-                <button className={`${btnPrimary} mt-3`} disabled={inject.isPending} onClick={() => inject.mutate()}>
+                <button className={`${btnPrimary} mt-3`} disabled={inject.isPending} onClick={() => inject.mutate(result.profile)}>
                     {inject.isPending ? 'Injecting...' : 'Inject player'}
                 </button>
             )}
