@@ -45,7 +45,7 @@ export interface VoteOption {
     label: string;
     emoji: string;
     style: ButtonStyle;
-    //Votes required for THIS option to win; defaults to the vote's votesNeeded
+    //Votes this option needs to win; votesNeeded when absent
     needed?: number;
 }
 
@@ -60,7 +60,7 @@ interface VoteSettings {
     //The returned text replaces the poll
     onDecided: (optionId: string) => Promise<string>;
     expiredText: string;
-    //When this option wins, the thread is renamed to persistThreadName and kept as the match chat
+    //When this option wins, the thread is renamed to persistThreadName and kept
     keepThreadOptionId?: string;
     persistThreadName?: string;
 }
