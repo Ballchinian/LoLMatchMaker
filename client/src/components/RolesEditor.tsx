@@ -10,11 +10,6 @@ const POOLS: { value: ChampPool; label: string; mod: number; desc: string }[] = 
 
 const fmt = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
-/*
-    Admin-only: set a player's champion-pool depth, the only versatility
-    modifier on the displayed/balancing MMR (one-trick -200, two-trick -75,
-    diverse 0). Raw MMR, ranks and Glicko are untouched.
-*/
 export function RolesEditor({ player }: { player: Player }) {
     const qc = useQueryClient();
 

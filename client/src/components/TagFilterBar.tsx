@@ -9,7 +9,6 @@ function chipCls(active: boolean): string {
     }`;
 }
 
-/** Toggle-chip bar for filtering a player list by tag (OR semantics). */
 export function TagFilterBar({
     players,
     selected,

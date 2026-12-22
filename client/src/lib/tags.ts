@@ -1,9 +1,8 @@
 import type { Player } from '../api/types';
 
-//Pseudo-tag used in filters to mean "players with no tags". 
 export const UNTAGGED = '__untagged__';
 
-//All distinct tags across players, deduplicated caseinsensitively, sorted for display.
+//Ignores case, so "Main" and "main" count as one tag
 export function collectTags(players: Player[]): string[] {
     const seen = new Map<string, string>();
     for (const p of players) {
@@ -19,10 +18,7 @@ export function hasUntagged(players: Player[]): boolean {
     return players.some((p) => (p.tags?.length ?? 0) === 0);
 }
 
-/*
-    A player matches when no filter is active, or when it carries ANY of the selected
-    tags (OR semantics). `selectedKeys` holds lowercased tags and/or the UNTAGGED marker.
-*/
+//Any one of the selected tags is enough
 export function matchesTagFilter(player: Player, selectedKeys: Set<string>): boolean {
     if (selectedKeys.size === 0) return true;
     const tags = player.tags ?? [];

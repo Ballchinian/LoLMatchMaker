@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage, unlinkPlayerDiscord } from '../api/client';
 import type { Player } from '../api/types';
 
-//Admin-only: shows a player's Discord link status with an unlink button.
 export function DiscordUnlink({ player }: { player: Player }) {
     const qc = useQueryClient();
     const mut = useMutation({

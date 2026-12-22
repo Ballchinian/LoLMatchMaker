@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-/*
-    Terms of Service + Privacy Policy. Discord's developer portal asks for a
-    public URL for each (General Information -> Terms of Service URL / Privacy
-    Policy URL): point them at /terms and /privacy on this site.
-*/
+//Discord's developer portal needs a public address for both of these pages
 
 const CONTACT_EMAIL = 'ethantnewiss@gmail.com';
 const LAST_UPDATED = '13 June 2026';
