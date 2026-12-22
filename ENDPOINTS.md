@@ -360,17 +360,6 @@ Commands are claimed globally across all servers.
 
 ---
 
-## POST `/api/bot-commands/claim` 🔒
-
-Claim the next queued command for a single server.
-
-### Notes
-
-Scoped by server rather than global. Kept for completeness; the bot uses
-`claim-next` instead.
-
----
-
 ## POST `/api/bot-commands/:id/complete` 🔒
 
 Mark a queued command as completed.

@@ -38,8 +38,6 @@ export function seasonWinRateAdjustment(
     return clamp(Math.round(magnitude * confidence), -400, 400);
 }
 
-export const MAX_ROLES = 5;
-
 //Bans can take away a one-trick's only champion
 export const CHAMP_POOLS = ['one-trick', 'two-trick', 'diverse'] as const;
 export type ChampPool = (typeof CHAMP_POOLS)[number];

@@ -70,22 +70,6 @@ botCommandsRouter.post(
   }),
 );
 
-//Unused: the bot calls claim-next instead
-botCommandsRouter.post(
-  '/claim',
-  requireWriter,
-  asyncHandler(async (req, res) => {
-    const command = await BotCommand.findOneAndUpdate(
-      { ...guildFilter(req), status: 'queued' },
-      { $set: { status: 'running' } },
-      { sort: { createdAt: 1 }, new: true },
-    )
-      .lean()
-      .exec();
-    res.json({ command: command ?? null });
-  }),
-);
-
 const completeSchema = z.object({
   ok: z.boolean(),
   result: z.string().max(2000),
