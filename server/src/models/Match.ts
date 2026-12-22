@@ -111,7 +111,7 @@ const matchSchema = new Schema<MatchAttrs, MatchModel>(
     reversedByActor: { type: String, enum: ['admin', 'bot'] },
     reversedAt: { type: Date },
   },
-  { timestamps: true },
+  { timestamps: true, optimisticConcurrency: true },
 );
 
 // Every hot query filters by guild AND status (list, pending count, the
