@@ -77,7 +77,7 @@ export function ProposeMatch({
             </p>
             <div className="flex flex-wrap items-center gap-2">
                 <ProposalFields {...fields} />
-                <button className={btnPrimary} disabled={!teamsReady || !proposerId || save.isPending} onClick={propose}>
+                <button type="button" className={btnPrimary} disabled={!teamsReady || !proposerId || save.isPending} onClick={propose}>
                     Propose match
                 </button>
                 {!teamsReady && <span className="text-xs text-slate-400">Both teams need a player.</span>}

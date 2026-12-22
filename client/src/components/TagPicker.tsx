@@ -62,6 +62,7 @@ function NewTag({ disabled, onCreate }: { disabled: boolean; onCreate: (tag: str
     };
     return (
         <input
+            //biome-ignore lint/a11y/noAutofocus: only shown after pressing the new tag button
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

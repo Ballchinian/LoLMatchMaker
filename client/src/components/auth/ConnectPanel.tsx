@@ -25,6 +25,7 @@ function ConnectFields({ form }: { form: ConnectForm }) {
         <>
             <Field label={serverKey ? 'Switch to another server key (optional)' : 'Server key (from Discord #info)'}>
                 <input
+                    //biome-ignore lint/a11y/noAutofocus: only shown after opening the panel
                     autoFocus={!serverKey}
                     value={form.keyInput}
                     onChange={(e) => form.setKeyInput(e.target.value)}
@@ -36,6 +37,7 @@ function ConnectFields({ form }: { form: ConnectForm }) {
             <Field label="Admin password (leave empty to just browse)" className="mt-2">
                 <input
                     type="password"
+                    //biome-ignore lint/a11y/noAutofocus: only shown after opening the panel
                     autoFocus={Boolean(serverKey)}
                     value={form.password}
                     onChange={(e) => form.setPassword(e.target.value)}
@@ -66,15 +68,16 @@ export function ConnectPanel({
             <ConnectFields form={form} />
             <div className="mt-2 flex items-center justify-between gap-2">
                 {(serverName || actor) && (
-                    <button onClick={onDisconnect} className="text-xs text-rose-400 hover:text-rose-300">
+                    <button type="button" onClick={onDisconnect} className="text-xs text-rose-400 hover:text-rose-300">
                         Disconnect
                     </button>
                 )}
                 <div className="ml-auto flex gap-2">
-                    <button onClick={onCancel} className="text-xs text-slate-400 hover:text-white">
+                    <button type="button" onClick={onCancel} className="text-xs text-slate-400 hover:text-white">
                         Cancel
                     </button>
                     <button
+                        type="button"
                         onClick={form.submit}
                         disabled={form.busy}
                         className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"

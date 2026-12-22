@@ -56,9 +56,10 @@ function ConstraintChips({ type, nameOf }: NameProps & { type: ConstraintType })
     const { sameTeam, oppositeTeam, removeConstraint } = useSelection();
     const { sign, tone } = CHIP[type];
     return (type === 'same' ? sameTeam : oppositeTeam).map(([a, b], i) => (
-        <span key={i} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${tone}`}>
+        <span key={`${a}-${b}`} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${tone}`}>
             {nameOf(a)} {sign} {nameOf(b)}
             <button
+                type="button"
                 onClick={() => removeConstraint(type, i)}
                 className="text-slate-400 hover:text-white"
                 aria-label={`Remove constraint on ${nameOf(a)} and ${nameOf(b)}`}

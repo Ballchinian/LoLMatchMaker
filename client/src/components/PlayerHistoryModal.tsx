@@ -62,7 +62,7 @@ function Header({ player }: { player: Player }) {
                 </p>
             </div>
             <form method="dialog">
-                <button className="h-6 w-6 text-slate-400 hover:text-white" aria-label="Close" title="Close">
+                <button type="submit" className="h-6 w-6 text-slate-400 hover:text-white" aria-label="Close" title="Close">
                     ✕
                 </button>
             </form>
@@ -116,6 +116,7 @@ export function PlayerHistoryModal({ player, onClose }: { player: Player; onClos
     }, []);
 
     return (
+        //biome-ignore lint/a11y/useKeyWithClickEvents: the browser already closes a dialog on Escape
         <dialog
             ref={dialog}
             aria-labelledby={TITLE_ID}

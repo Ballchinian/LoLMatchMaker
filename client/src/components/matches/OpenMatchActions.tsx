@@ -29,6 +29,7 @@ function DeleteButton({ discard, question, label, className = '' }: {
 }) {
     return (
         <button
+            type="button"
             className={`${compactBtn} ${className} border-rose-800/60 text-rose-300`}
             disabled={discard.isPending}
             onClick={askFirst(question, discard.mutate)}
@@ -45,6 +46,7 @@ function AdminActions({ inProgress, actions }: { inProgress: boolean; actions: A
             <span className="text-xs uppercase tracking-wide text-slate-400">Who won?</span>
             {(['A', 'B'] as const).map((side) => (
                 <button
+                    type="button"
                     key={side}
                     className={compactBtn}
                     disabled={confirm.isPending}
@@ -58,6 +60,7 @@ function AdminActions({ inProgress, actions }: { inProgress: boolean; actions: A
             ))}
             {inProgress && (
                 <button
+                    type="button"
                     className={`${compactBtn} ml-auto border-amber-800/60 text-amber-300`}
                     disabled={cancel.isPending}
                     onClick={askFirst(

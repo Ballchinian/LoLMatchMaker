@@ -15,6 +15,8 @@ export function DropZone({
 }) {
     const canDrop = board.drag?.over === side || board.held !== null;
     return (
+        //biome-ignore lint/a11y/noStaticElementInteractions: the move buttons on each row do the same by keyboard
+        //biome-ignore lint/a11y/useKeyWithClickEvents: the move buttons on each row do the same by keyboard
         <div
             ref={board.zones[side]}
             onClick={() => board.placeHeld(side)}

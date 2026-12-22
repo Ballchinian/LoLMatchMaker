@@ -23,6 +23,7 @@ function ReverseResult({ id }: { id: string }) {
     return (
         <div className="mt-3 flex items-center gap-3">
             <button
+                type="button"
                 className="rounded-lg border border-rose-800/60 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:border-rose-600 disabled:opacity-50"
                 disabled={reverse.isPending}
                 onClick={askFirst(
