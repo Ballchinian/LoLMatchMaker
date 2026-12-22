@@ -1,4 +1,4 @@
-import { Schema, model, type Model, type HydratedDocument, Types } from 'mongoose';
+import { Schema, model, type Model, type HydratedDocument, type Types } from 'mongoose';
 
 //'cleanup' is queued by the server, never by a button
 export type BotCommandAction = 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup';
@@ -37,7 +37,4 @@ const botCommandSchema = new Schema<BotCommandAttrs, BotCommandModel>(
 
 botCommandSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
 
-export const BotCommand: BotCommandModel =
-  (globalThis as any).__BotCommandModel ?? model<BotCommandAttrs, BotCommandModel>('BotCommand', botCommandSchema);
-
-(globalThis as any).__BotCommandModel = BotCommand;
+export const BotCommand = model<BotCommandAttrs, BotCommandModel>('BotCommand', botCommandSchema);

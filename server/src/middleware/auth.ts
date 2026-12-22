@@ -38,7 +38,7 @@ function safeEqual(a: string, b: string): boolean {
 
 function extractToken(req: Request): string | null {
   const header = req.header('authorization');
-  if (header && header.toLowerCase().startsWith('bearer ')) {
+  if (header?.toLowerCase().startsWith('bearer ')) {
     return header.slice(7).trim();
   }
   const x = req.header('x-auth-token');
@@ -59,7 +59,7 @@ function identifyToken(req: Request): Identity | null {
 export async function authenticate(req: Request): Promise<Identity | null> {
   if (req.auth !== undefined) return req.auth;
   let id = identifyToken(req);
-  if (id && id.guildId) {
+  if (id?.guildId) {
     //A new password raises the version, so older logins stop working
     const server = await Server.findOne({ guildId: id.guildId }).select('tokenVersion').lean().exec();
     if (!server || (server.tokenVersion ?? 0) !== (id.tokenVersion ?? 0)) id = null;
@@ -88,6 +88,11 @@ export const requireWriter = asyncHandler(async (req: Request, _res: Response, n
   req.actor = id.actor;
   next();
 });
+
+export function writerOf(req: Request): Actor {
+  if (!req.actor) throw new Error('writerOf only works on routes behind requireWriter.');
+  return req.actor;
+}
 
 export function isGlobalActor(req: Request): boolean {
   if (!writesProtected) return true;

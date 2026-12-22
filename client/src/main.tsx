@@ -15,7 +15,10 @@ const queryClient = new QueryClient({
     },
 });
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root');
+if (!root) throw new Error('index.html has no element with the id root.');
+
+ReactDOM.createRoot(root).render(
     <React.StrictMode>
         <QueryClientProvider client={queryClient}>
         <BrowserRouter>

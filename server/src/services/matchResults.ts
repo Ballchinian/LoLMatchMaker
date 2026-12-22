@@ -2,12 +2,13 @@ import { Player, type PublicPlayer } from '../models/Player';
 import type { MatchDoc, RosterEntry } from '../models/Match';
 import type { Actor } from '../middleware/auth';
 import { applyMatchResult, type GlickoPlayer, type GlickoResult } from './glicko';
+import { entryFor } from './lookup';
 import { loadPlayers, rosterIds } from './matchRoster';
 
 function recordChanges(entries: RosterEntry[], changes: GlickoResult[]): void {
   const changeById = new Map(changes.map((c) => [c.id, c]));
   for (const e of entries) {
-    const c = changeById.get(e.player.toString())!;
+    const c = entryFor(changeById, e.player.toString());
     e.before = c.before;
     e.after = c.after;
     e.delta = c.delta;
@@ -39,7 +40,7 @@ export async function confirmMatch(match: MatchDoc, winner: 'A' | 'B', actor: Ac
   const byId = await loadPlayers(teamAIds, teamBIds, match.guildId ?? null);
   const toGlicko = (ids: string[]): GlickoPlayer[] =>
     ids.map((id) => {
-      const p = byId.get(id)!;
+      const p = entryFor(byId, id);
       return { id, mmr: p.mmr, rd: p.liveRD(now) };
     });
   const outcome = applyMatchResult(toGlicko(teamAIds), toGlicko(teamBIds), winner);

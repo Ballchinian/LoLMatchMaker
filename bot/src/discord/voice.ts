@@ -179,8 +179,7 @@ export interface FoundChannels {
 }
 
 function labelFromChannelName(name: string): string | null {
-    const m = name.match(/^\S+ (.+): (Game|Team A|Team B)$/u);
-    return m ? m[1]! : null;
+    return name.match(/^\S+ (.+): (Game|Team A|Team B)$/u)?.[1] ?? null;
 }
 
 export async function sweepOrphanedChannels(

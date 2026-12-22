@@ -106,7 +106,7 @@ function updateSide(
   changes: GlickoResult[],
 ): number {
   const gOpp = g(opponentRD);
-  const expected = 1 / (1 + Math.pow(10, (gOpp * (opponentAvg - ownAvg)) / 400));
+  const expected = 1 / (1 + 10 ** ((gOpp * (opponentAvg - ownAvg)) / 400));
   const info = Q * Q * gOpp * gOpp * expected * (1 - expected); //Glicko's 1/d²
 
   for (const p of players) {

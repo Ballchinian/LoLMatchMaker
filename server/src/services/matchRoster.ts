@@ -1,6 +1,7 @@
 import { Player, type PlayerDoc } from '../models/Player';
 import { Match, type MatchDoc, type RosterEntry } from '../models/Match';
 import { ApiError } from '../middleware/errors';
+import { entryFor } from './lookup';
 
 export async function loadPlayers(
   teamA: string[],
@@ -21,7 +22,7 @@ export async function loadPlayers(
 
 export function rosterFrom(ids: string[], byId: Map<string, PlayerDoc>): RosterEntry[] {
   return ids.map((id) => {
-    const p = byId.get(id)!;
+    const p = entryFor(byId, id);
     return { player: p._id, displayName: p.displayName, mmrAtCreate: p.mmr };
   });
 }

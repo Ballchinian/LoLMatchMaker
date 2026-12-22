@@ -1,4 +1,5 @@
 import { Match } from '../models/Match';
+import { itemAt } from './lookup';
 
 const ADJECTIVES = [
   'Brave', 'Swift', 'Mighty', 'Sneaky', 'Feral', 'Cosmic', 'Ancient', 'Savage',
@@ -17,7 +18,7 @@ const NOUNS = [
 ];
 
 function pick<T>(arr: readonly T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)]!;
+  return itemAt(arr, Math.floor(Math.random() * arr.length));
 }
 
 function randomLobbyName(): string {

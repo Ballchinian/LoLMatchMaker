@@ -87,7 +87,7 @@ export interface PublicPlayer {
   createdAt: string;
 }
 
-type PlayerModel = Model<PlayerAttrs, {}, PlayerMethods>;
+type PlayerModel = Model<PlayerAttrs, object, PlayerMethods>;
 export type PlayerDoc = HydratedDocument<PlayerAttrs, PlayerMethods>;
 
 const riotSnapshotSchema = new Schema<RiotSnapshot>(
@@ -204,8 +204,4 @@ playerSchema.methods.toPublic = function toPublic(this: PlayerDoc): PublicPlayer
   };
 };
 
-export const Player: PlayerModel =
-  (globalThis as any).__PlayerModel ?? model<PlayerAttrs, PlayerModel>('Player', playerSchema);
-
-//A hot reload would otherwise define the model twice and throw
-(globalThis as any).__PlayerModel = Player;
+export const Player = model<PlayerAttrs, PlayerModel>('Player', playerSchema);

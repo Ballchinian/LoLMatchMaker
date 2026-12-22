@@ -1,3 +1,5 @@
+import { itemAt } from './lookup';
+
 export const TIERS = [
   'IRON',
   'BRONZE',
@@ -86,10 +88,10 @@ export function mmrToRank(mmr: number): Rank {
   }
 
   const tierIdx = clamp(Math.floor(m / MMR_PER_TIER), 0, STANDARD_TIERS.length - 1);
-  const tier = STANDARD_TIERS[tierIdx]!;
+  const tier = itemAt(STANDARD_TIERS, tierIdx);
   const withinTier = m - tierIdx * MMR_PER_TIER;
   const divBlock = clamp(Math.floor(withinTier / MMR_PER_DIVISION), 0, 3);
-  const division = DIVISIONS[divBlock]!;
+  const division = itemAt(DIVISIONS, divBlock);
   const leaguePoints = withinTier % MMR_PER_DIVISION;
 
   return { tier, division, leaguePoints };

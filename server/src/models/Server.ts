@@ -31,7 +31,4 @@ const serverSchema = new Schema<ServerAttrs, ServerModel>(
   { timestamps: true },
 );
 
-export const Server: ServerModel =
-  (globalThis as any).__ServerModel ?? model<ServerAttrs, ServerModel>('Server', serverSchema);
-
-(globalThis as any).__ServerModel = Server;
+export const Server = model<ServerAttrs, ServerModel>('Server', serverSchema);

@@ -18,24 +18,24 @@ class SlidingWindowLimiter {
   async acquire(): Promise<void> {
     for (;;) {
       const now = Date.now();
-      while (this.times.length > 0 && now - this.times[0]! >= this.windowMs) this.times.shift();
+      const inWindow = this.times.filter((t) => now - t < this.windowMs);
+      const inSecond = inWindow.filter((t) => now - t < 1000);
+      this.times = inWindow;
 
-      const inSecond = this.times.filter((t) => now - t < 1000).length;
-      const inWindow = this.times.length;
-
-      if (inSecond < this.perSecond && inWindow < this.perWindow) {
+      if (inSecond.length < this.perSecond && inWindow.length < this.perWindow) {
         //No await before the push, or two callers could take the same place
         this.times.push(now);
         return;
       }
 
       const waits: number[] = [];
-      if (inSecond >= this.perSecond) {
-        const oldestInSecond = this.times.find((t) => now - t < 1000)!;
+      const [oldestInSecond] = inSecond;
+      if (oldestInSecond !== undefined && inSecond.length >= this.perSecond) {
         waits.push(1000 - (now - oldestInSecond));
       }
-      if (inWindow >= this.perWindow) {
-        waits.push(this.windowMs - (now - this.times[0]!));
+      const [oldestInWindow] = inWindow;
+      if (oldestInWindow !== undefined && inWindow.length >= this.perWindow) {
+        waits.push(this.windowMs - (now - oldestInWindow));
       }
       await sleep(Math.max(20, Math.min(...waits)));
     }

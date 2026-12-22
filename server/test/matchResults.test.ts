@@ -41,7 +41,9 @@ async function newMatch() {
 }
 
 async function standing(id: unknown) {
-  const { mmr, wins, losses, gamesPlayed } = (await Player.findById(id).exec())!;
+  const player = await Player.findById(id).exec();
+  assert.ok(player);
+  const { mmr, wins, losses, gamesPlayed } = player;
   return { mmr, wins, losses, gamesPlayed };
 }
 

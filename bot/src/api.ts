@@ -20,7 +20,7 @@ async function req<T>(
     const text = await res.text();
     const data = text ? JSON.parse(text) : null;
     if (!res.ok) {
-        throw new Error((data && data.error) || `API ${res.status} ${res.statusText}`);
+        throw new Error(data?.error || `API ${res.status} ${res.statusText}`);
     }
     return data as T;
 }
