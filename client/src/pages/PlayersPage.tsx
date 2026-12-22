@@ -3,7 +3,7 @@ import { getHealth } from '../api/client';
 import { ManualAdd } from '../components/players/ManualAdd';
 import { RiotSearch } from '../components/players/RiotSearch';
 import { Roster } from '../components/players/Roster';
-import { ServerReset } from '../components/ResetControls';
+import { ServerReset } from '../components/players/ServerReset';
 import { Card } from '../components/ui';
 import { usePrivileged } from '../lib/usePrivileged';
 
