@@ -7,7 +7,7 @@
   publish = "dist"            # relative to base -> client/dist
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "24"
 
 # ---------------------------------------------------------------------------
 # OPTION A (recommended): proxy /api to the Railway backend (no CORS at all).

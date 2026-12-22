@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { Player } from '../models/Player';
 import { Match, type MatchDoc, type RosterEntry } from '../models/Match';
