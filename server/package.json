@@ -8,7 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "lint": "biome lint --max-diagnostics=none",
+    "lint": "biome lint --error-on-warnings --max-diagnostics=none",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test test/matchResults.test.ts"
   },

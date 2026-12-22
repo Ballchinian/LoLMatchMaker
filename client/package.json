@@ -10,7 +10,7 @@
         "dev": "vite",
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview",
-        "lint": "biome lint --max-diagnostics=none",
+        "lint": "biome lint --error-on-warnings --max-diagnostics=none",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
