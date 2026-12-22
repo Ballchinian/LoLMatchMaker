@@ -1,104 +1,111 @@
 import { useState } from 'react';
 
-/*
-    Controlled tag chooser for forms (e.g. manual player add): pick from the
-    roster's existing tags via a dropdown, or create a brand-new one through an
-    explicit input
-*/
+const sameTag = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+function TagChip({ tag, disabled, onRemove }: { tag: string; disabled: boolean; onRemove: () => void }) {
+    return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-xs text-slate-300">
+            {tag}
+            <button
+                type="button"
+                className="text-slate-500 hover:text-rose-300"
+                onClick={onRemove}
+                title="Remove tag"
+                disabled={disabled}
+            >
+                ✕
+            </button>
+        </span>
+    );
+}
+
+function ExistingTags({ tags, disabled, onPick }: { tags: string[]; disabled: boolean; onPick: (tag: string) => void }) {
+    if (tags.length === 0) return null;
+    return (
+        <select
+            value=""
+            disabled={disabled}
+            onChange={(e) => onPick(e.target.value)}
+            className="rounded-full border border-dashed border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-slate-400 outline-none focus:border-indigo-500"
+            title="Apply an existing tag"
+        >
+            <option value="">+ tag...</option>
+            {tags.map((t) => (
+                <option key={t} value={t}>
+                    {t}
+                </option>
+            ))}
+        </select>
+    );
+}
+
+function NewTag({ disabled, onCreate }: { disabled: boolean; onCreate: (tag: string) => void }) {
+    const [draft, setDraft] = useState<string | null>(null);
+    if (draft === null) {
+        return (
+            <button
+                type="button"
+                className="rounded-full border border-dashed border-slate-700 px-2 py-0.5 text-xs text-slate-500 hover:border-indigo-500 hover:text-indigo-300"
+                onClick={() => setDraft('')}
+                disabled={disabled}
+                title="Create a brand-new tag"
+            >
+                ✚ new
+            </button>
+        );
+    }
+    const create = () => {
+        setDraft(null);
+        onCreate(draft.trim());
+    };
+    return (
+        <input
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    create();
+                }
+                if (e.key === 'Escape') setDraft(null);
+            }}
+            onBlur={create}
+            placeholder="new tag"
+            disabled={disabled}
+            className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 outline-none focus:border-indigo-400"
+        />
+    );
+}
+
 export function TagPicker({
     value,
     onChange,
     allTags,
+    disabled = false,
+    error,
 }: {
     value: string[];
     onChange: (tags: string[]) => void;
-    //Every distinct tag in the roster: the pick-from list.
     allTags: string[];
+    disabled?: boolean;
+    error?: string;
 }) {
-    const [creating, setCreating] = useState(false);
-    const [input, setInput] = useState('');
-
-    const has = (t: string) => value.some((x) => x.toLowerCase() === t.toLowerCase());
-    const applicable = allTags.filter((t) => !has(t));
-
-    const apply = (t: string) => {
-        if (t && !has(t)) onChange([...value, t]);
-    };
-
-    const createNew = () => {
-        const t = input.trim();
-        setInput('');
-        setCreating(false);
-        if (!t || has(t)) return;
-        //Same casing rule as TagEditor: reuse an existing spelling if there is one.
-        const existing = allTags.find((x) => x.toLowerCase() === t.toLowerCase());
-        onChange([...value, existing ?? t]);
+    const has = (tag: string) => value.some((t) => sameTag(t, tag));
+    const add = (tag: string) => {
+        if (!tag || has(tag)) return;
+        //Reuses the roster's spelling, so "Main" and "main" cannot both exist
+        onChange([...value, allTags.find((t) => sameTag(t, tag)) ?? tag]);
     };
 
     return (
         <div className="flex flex-wrap items-center gap-1.5">
-        {value.map((t) => (
-            <span
-                key={t}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-xs text-slate-300"
-            >
-                {t}
-                <button
-                    type="button"
-                    className="text-slate-500 hover:text-rose-300"
-                    onClick={() => onChange(value.filter((x) => x !== t))}
-                    title="Remove tag"
-                >
-                    ✕
-                </button>
-            </span>
-        ))}
-
-        {applicable.length > 0 && (
-            <select
-                value=""
-                onChange={(e) => apply(e.target.value)}
-                className="rounded-full border border-dashed border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-slate-400 outline-none focus:border-indigo-500"
-                title="Apply an existing tag"
-            >
-                <option value="">+ tag...</option>
-                {applicable.map((t) => (
-                    <option key={t} value={t}>
-                        {t}
-                    </option>
-                ))}
-            </select>
-        )}
-
-        {creating ? (
-            <input
-                autoFocus
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                    e.preventDefault();
-                    createNew();
-                    }
-                    if (e.key === 'Escape') {
-                    setInput('');
-                    setCreating(false);
-                    }
-                }}
-                onBlur={createNew}
-                placeholder="new tag"
-                className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 outline-none focus:border-indigo-400"
-            />
-        ) : (
-            <button
-                type="button"
-                className="rounded-full border border-dashed border-slate-700 px-2 py-0.5 text-xs text-slate-500 hover:border-indigo-500 hover:text-indigo-300"
-                onClick={() => setCreating(true)}
-                title="Create a brand-new tag"
-            >
-            ✚ new
-            </button>
-        )}
+            {value.map((t) => (
+                <TagChip key={t} tag={t} disabled={disabled} onRemove={() => onChange(value.filter((x) => x !== t))} />
+            ))}
+            <ExistingTags tags={allTags.filter((t) => !has(t))} disabled={disabled} onPick={add} />
+            <NewTag disabled={disabled} onCreate={add} />
+            {error && <span className="text-xs text-rose-400">{error}</span>}
         </div>
     );
 }
