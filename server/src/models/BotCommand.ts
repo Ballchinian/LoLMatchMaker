@@ -37,7 +37,4 @@ const botCommandSchema = new Schema<BotCommandAttrs, BotCommandModel>(
 
 botCommandSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
 
-export const BotCommand: BotCommandModel =
-  (globalThis as any).__BotCommandModel ?? model<BotCommandAttrs, BotCommandModel>('BotCommand', botCommandSchema);
-
-(globalThis as any).__BotCommandModel = BotCommand;
+export const BotCommand = model<BotCommandAttrs, BotCommandModel>('BotCommand', botCommandSchema);

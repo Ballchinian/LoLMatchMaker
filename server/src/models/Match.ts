@@ -109,7 +109,4 @@ const matchSchema = new Schema<MatchAttrs, MatchModel>(
 
 matchSchema.index({ guildId: 1, status: 1 });
 
-export const Match: MatchModel =
-  (globalThis as any).__MatchModel ?? model<MatchAttrs, MatchModel>('Match', matchSchema);
-
-(globalThis as any).__MatchModel = Match;
+export const Match = model<MatchAttrs, MatchModel>('Match', matchSchema);
