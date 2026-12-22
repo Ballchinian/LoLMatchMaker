@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { env, isProduction, riotEnabled, writesProtected } from './config/env';
 import { connectDB, isDbConnected } from './db/connect';
 import { notFound, errorHandler } from './middleware/errors';
