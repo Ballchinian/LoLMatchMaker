@@ -3,14 +3,6 @@ import { mmrToRank, formatRank, type Tier, type Division } from '../services/ran
 import { CHAMP_POOLS, effectiveMMR, versatilityModifier, type ChampPool } from '../services/mmr';
 import { currentRD } from '../services/glicko';
 
-/**
- * A Player is append-only once injected:
- *  - `uniqueKey` carries a unique index, so the same person can't be reuploaded.
- *  - Seed/identity fields are marked `immutable`, so they can't be edited or "reset".
- *  - Only the live ladder fields (mmr, wins, losses, gamesPlayed) change, and only
- *    through the match-recording flow.
- */
-
 export type PlayerSource = 'riot' | 'manual';
 
 interface RiotSnapshot {
@@ -37,7 +29,7 @@ interface RecentSnapshot {
 
 export interface PlayerAttrs {
   source: PlayerSource;
-  //Discord guild (server) this player belongs to; null only in unscoped local dev
+  //null only in unscoped local dev
   guildId?: string | null;
   uniqueKey: string;
   displayName: string;
@@ -46,36 +38,23 @@ export interface PlayerAttrs {
   recent?: RecentSnapshot;
   seedMMR: number;
   mmr: number;
-  /**
-   * Glicko rating deviation: how unsure the system is about `mmr`. Set at
-   * injection from the seed curve, shrinks each game, grows with inactivity.
-   * Absent on players injected before Glicko; backfilled lazily from history.
-   */
+  //Rating uncertainty, 75..300; absent on players from before Glicko
   rd?: number;
-  /** When this player last had a confirmed match (drives idle RD growth). */
+  //Drives how much rd grows while idle
   lastMatchAt?: Date;
   wins: number;
   losses: number;
   gamesPlayed: number;
-  /** Mutable, free-form organizational labels (e.g. "smurfs", "office", "jungle mains"). */
   tags: string[];
-  /** Champion-pool depth: a one-trick is ban-able in tournaments regardless of role coverage. */
   champPool: ChampPool;
-  /** Discord user id linked to this player (for the bot to map voice members). */
   discordUserId?: string;
-  /**
-   * Provenance: Discord id of whoever created this entry (the bot's /link). Null
-   * for admin/website injects. Lightweight audit only, not a security control.
-   */
+  //Discord id of whoever ran /link; null when added on the website
   addedBy?: string | null;
 }
 
 export interface PlayerMethods {
   toPublic(): PublicPlayer;
-  /**
-   * The RD this player would carry into a game right now: stored value
-   * (backfilled from seed + inhouse history when absent), inflated for idle time.
-   */
+  //The stored rd, grown for the time since their last match
   liveRD(now?: Date): number;
 }
 
@@ -86,16 +65,15 @@ export interface PublicPlayer {
   region: string;
   seedMMR: number;
   mmr: number;
-  /** Current rating uncertainty (inflated for inactivity). Lower = more settled. */
   rd: number;
   wins: number;
   losses: number;
   gamesPlayed: number;
   tags: string[];
   champPool: ChampPool;
-  /** Champ-pool modifier: -200 ... 0. */
+  //-200, -75 or 0
   mmrModifier: number;
-  /** Adjusted MMR (mmr + modifier): shown to users and used for balancing. Ranks use raw mmr. */
+  //mmr + mmrModifier: shown and used for balancing, while ranks use mmr
   effectiveMmr: number;
   discordUserId?: string;
   rank: {
@@ -144,61 +122,45 @@ const playerSchema = new Schema<PlayerAttrs, PlayerModel, PlayerMethods>(
   {
     source: { type: String, enum: ['riot', 'manual'], required: true, immutable: true },
 
-    // Which Discord server (tenant) owns this player. Frozen at injection.
     guildId: { type: String, default: null, index: true, immutable: true },
 
-    // Unique, frozen identity: prevents reupload of the same player.
-    // Guild-scoped entries embed their guildId (e.g. "1234:riot:<puuid>"), so the
-    // same person can exist on two different servers without colliding.
+    //Includes the guildId, so one person can join two servers
     uniqueKey: { type: String, required: true, unique: true, immutable: true },
 
     displayName: { type: String, required: true, trim: true, immutable: true },
     region: { type: String, required: true, immutable: true },
 
-    // Frozen snapshots captured at injection time.
     riot: { type: riotSnapshotSchema, immutable: true },
     recent: { type: recentSnapshotSchema, immutable: true },
 
-    // Starting MMR (set at injection); `mmr` is the live value that evolves via Glicko.
-    // Both are admin-adjustable via PATCH /players/:id/mmr (identity stays immutable).
     seedMMR: { type: Number, required: true },
     mmr: { type: Number, required: true, index: true },
 
-    // Rating uncertainty + last confirmed game (no default: pre-Glicko players
-    // are backfilled lazily via currentRD until their first new match persists it).
     rd: { type: Number, min: 0 },
     lastMatchAt: { type: Date },
 
-    // Live ladder record (this site's custom games).
     wins: { type: Number, default: 0 },
     losses: { type: Number, default: 0 },
     gamesPlayed: { type: Number, default: 0 },
 
-    // Mutable organizational labels: NOT part of the immutable identity.
     tags: { type: [String], default: [] },
 
-    // Versatility (mutable; set at /link signup or via /update / the admin UI).
-    // Champ pool adjusts displayed/balancing MMR (one-trick -200, two-trick -75,
-    // diverse 0). Raw mmr drives ranks and Glicko.
     champPool: { type: String, enum: CHAMP_POOLS, default: 'diverse' },
 
-    // Discord link (one Discord account ↔ one player PER SERVER). Mutable.
     discordUserId: { type: String },
 
-    // Provenance of who created this entry (bot /link invoker); null for admin adds.
     addedBy: { type: String, default: null },
   },
   { timestamps: true },
 );
 
-// One Discord account claims at most one player within a guild (cross-guild is fine).
+//Partial, because players without a Discord link would otherwise clash with each other
 playerSchema.index(
   { guildId: 1, discordUserId: 1 },
   { unique: true, partialFilterExpression: { discordUserId: { $type: 'string' } } },
 );
 
 playerSchema.methods.liveRD = function liveRD(this: PlayerDoc, now?: Date): number {
-  // Ranked games backing the frozen Riot rank snapshot; null = no rank data.
   const riot = this.riot;
   const hasRank = riot?.tier != null;
   const seedGames = hasRank ? (riot?.wins ?? 0) + (riot?.losses ?? 0) : null;
@@ -245,5 +207,5 @@ playerSchema.methods.toPublic = function toPublic(this: PlayerDoc): PublicPlayer
 export const Player: PlayerModel =
   (globalThis as any).__PlayerModel ?? model<PlayerAttrs, PlayerModel>('Player', playerSchema);
 
-// Avoid OverwriteModelError under tsx watch / hot reload.
+//A hot reload would otherwise define the model twice and throw
 (globalThis as any).__PlayerModel = Player;

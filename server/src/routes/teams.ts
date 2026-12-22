@@ -23,11 +23,6 @@ const balanceSchema = z.object({
   maxResults: z.number().int().min(1).max(20).optional(),
 });
 
-/**
- * POST /api/teams/balance
- * Compute the fairest 2-team split of the selected players, honoring same/opposite
- * constraints. Pass `excludeKeys` (the keys of splits already shown) to avoid repeats.
- */
 teamsRouter.post(
   '/balance',
   asyncHandler(async (req, res) => {
@@ -43,7 +38,6 @@ teamsRouter.post(
       throw new ApiError(404, 'One or more selected players were not found.');
     }
 
-    // Balance on matchmaking value: raw MMR minus the champion-pool penalty.
     const balancePlayers: BalancePlayer[] = players.map((p) => ({
       id: p._id.toString(),
       mmr: effectiveMMR(p.mmr, p.champPool),

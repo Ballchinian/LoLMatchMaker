@@ -1,27 +1,17 @@
 import { Schema, model, type Model, type HydratedDocument } from 'mongoose';
 
-/*
-    One registered Discord server (tenant). Created/updated by the bot's /setup.
-    Players, matches and bot commands all carry this server's guildId, so
-    nothing is shared between servers.
-*/
 export interface ServerAttrs {
-  //Discord guild id (snowflake)
   guildId: string;
   guildName: string;
-  //Discord id of the guild owner at registration (gates password/key rotation)
+  //Only this Discord user may change the password or key
   ownerId?: string;
-  //Unguessable website handle: knowing it grants VIEW access to this server's data
+  //Anyone who has it can view this server's data
   serverKey: string;
-  //scrypt hash (s2$salt$hash) of the website admin password set at /setup
+  //s2$<salt hex>$<hash hex>
   adminPasswordHash: string;
-  /*
-      Bumped whenever the password is rotated. Baked into login tokens; a token
-      whose version is behind this is rejected, so rotating the password logs
-      out every existing website admin session.
-  */
+  //Raised with each new password; a login token with an older version is rejected
   tokenVersion: number;
-  //Last real activity (login, match write, command): drives the dead-server reaper
+  //Last login or change; the reaper deletes servers idle for too long
   lastActiveAt: Date;
 }
 

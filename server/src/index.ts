@@ -17,19 +17,13 @@ import botCommandsRouter from './routes/botCommands';
 
 const app = express();
 
-/*
-    Behind Railway/Netlify the client IP is in X-Forwarded-For, not the socket.
-    Tell Express to trust the proxy so the rate limiter (and lockouts) key on
-    the real client, not the proxy's single IP (which would let one attacker
-    exhaust everyone's shared budget).
-*/
+//Without this the rate limiter would see only the proxy, and all visitors would share one limit
 app.set('trust proxy', env.TRUST_PROXY);
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '256kb' }));
 
-// Basic abuse protection (also helps stay within Riot rate limits).
 app.use(
   '/api/',
   rateLimit({
@@ -51,7 +45,6 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/servers', requireDb, serversRouter);
-//Every data route resolves its per-server scope first (see middleware/auth.ts)
 app.use('/api/players', requireDb, resolveScope, playersRouter);
 app.use('/api/teams', requireDb, resolveScope, teamsRouter);
 app.use('/api/matches', requireDb, resolveScope, matchesRouter);
@@ -61,10 +54,6 @@ app.use(notFound);
 app.use(errorHandler);
 
 async function start(): Promise<void> {
-  /*
-      Refuse to run wide open in production: with no ADMIN_TOKEN/BOT_TOKEN every
-      write is public, which is fine for local dev but a disaster once deployed.
-  */
   if (isProduction && !writesProtected) {
     console.error(
       '[boot] FATAL: NODE_ENV=production but no ADMIN_TOKEN/BOT_TOKEN set. Refusing to start in open mode.',
