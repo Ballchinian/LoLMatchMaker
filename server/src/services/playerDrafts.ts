@@ -1,4 +1,4 @@
-import type { RiotProfile } from './riot';
+import type { RiotProfile } from './riot/profile';
 import type { RankInput } from './rank';
 import { computeSeedMMR } from './mmr';
 import { seedRD } from './glicko';

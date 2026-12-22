@@ -2,7 +2,7 @@ import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { Player, type PlayerDoc } from '../models/Player';
 import { Match } from '../models/Match';
-import { lookupByRiotId } from '../services/riot';
+import { lookupByRiotId } from '../services/riot/profile';
 import { CHAMP_POOLS } from '../services/mmr';
 import { RD_FLOOR, RD_CEILING } from '../services/glicko';
 import { TIERS, DIVISIONS } from '../services/rank';
