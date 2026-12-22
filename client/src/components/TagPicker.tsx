@@ -27,7 +27,7 @@ function ExistingTags({ tags, disabled, onPick }: { tags: string[]; disabled: bo
             value=""
             disabled={disabled}
             onChange={(e) => onPick(e.target.value)}
-            className="rounded-full border border-dashed border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-slate-400 outline-none focus:border-indigo-500"
+            className="rounded-full border border-dashed border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-slate-400"
             aria-label="Apply an existing tag"
             title="Apply an existing tag"
         >
@@ -76,7 +76,7 @@ function NewTag({ disabled, onCreate }: { disabled: boolean; onCreate: (tag: str
             aria-label="New tag"
             placeholder="new tag"
             disabled={disabled}
-            className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 placeholder:text-slate-400 outline-none focus:border-indigo-400"
+            className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 placeholder:text-slate-400"
         />
     );
 }

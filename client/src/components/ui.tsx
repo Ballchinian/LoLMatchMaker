@@ -20,4 +20,4 @@ export const btnGhost = 'rounded-lg border border-slate-700 px-4 py-2 text-sm fo
 
 //Full-width text input / select styling. text-base below sm: anything under
 //16px makes iOS Safari auto-zoom on focus.
-export const inputCls = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-base text-slate-100 outline-none focus:border-indigo-500 sm:text-sm';
+export const inputCls = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-base text-slate-100 sm:text-sm';

@@ -3,7 +3,7 @@ import { Field } from '../Field';
 import type { ConnectForm } from './useConnectForm';
 
 //text-base below sm: anything under 16px makes iOS Safari zoom in on focus
-const inputCls = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-base text-slate-100 outline-none focus:border-indigo-500 sm:text-sm';
+const inputCls = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-base text-slate-100 sm:text-sm';
 
 function ConnectionStatus() {
     const { actor, serverKey, serverName } = useAuth();

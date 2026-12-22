@@ -35,7 +35,7 @@ function PickerHeader({ players, filter }: { players: Player[]; filter: PlayerFi
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Search name"
                 placeholder="Search name..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-base text-slate-100 outline-none focus:border-indigo-500 sm:text-sm"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-base text-slate-100 sm:text-sm"
             />
             <TagFilterBar players={players} selected={tags} onToggle={toggleTag} onClear={clearTags} />
         </div>
@@ -47,7 +47,7 @@ function PickerRow({ player, selected, onToggle }: { player: Player; selected: b
     return (
         <button
             onClick={onToggle}
-            className={`flex w-full items-center gap-3 px-5 py-2.5 text-left transition ${
+            className={`flex w-full items-center gap-3 px-5 py-2.5 text-left -outline-offset-2 transition ${
                 selected ? 'bg-indigo-500/10' : 'hover:bg-slate-800/40'
             }`}
         >

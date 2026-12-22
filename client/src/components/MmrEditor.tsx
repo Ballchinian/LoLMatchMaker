@@ -11,7 +11,7 @@ function MmrField({ label, value, onChange }: { label: string; value: number; on
         <label className="flex items-center gap-1 text-slate-400">
             {label}
             <NumberInput
-                className="w-16 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-slate-100 outline-none focus:border-indigo-500"
+                className="w-16 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-slate-100"
                 value={value}
                 max={6000}
                 onChange={onChange}

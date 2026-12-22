@@ -35,7 +35,7 @@ export function RolesEditor({ player }: { player: Player }) {
                 title={`${p.desc} (${fmt(p.mod)})`}
                 disabled={mut.isPending}
                 onClick={() => mut.mutate(p.value)}
-                className={`px-2 py-0.5 transition ${
+                className={`px-2 py-0.5 -outline-offset-2 outline-white transition ${
                     player.champPool === p.value
                     ? 'bg-indigo-600 font-semibold text-white'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-white'
