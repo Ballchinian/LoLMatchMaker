@@ -12,7 +12,7 @@
     "start": "tsx src/index.ts",
     "register": "tsx src/discord/register.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test test/cancelMatch.test.ts test/votes.test.ts"
+    "test": "node --import tsx --test test/cancelMatch.test.ts test/link.test.ts test/votes.test.ts"
   },
   "license": "MIT",
   "dependencies": {

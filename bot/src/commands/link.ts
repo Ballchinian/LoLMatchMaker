@@ -28,6 +28,17 @@ async function createPlayer(guildId: string, riotId: string, discordUserId: stri
     }
 }
 
+//The server allows one player per Discord account, so the old link has to go first
+async function moveLink(guildId: string, fromId: string, toId: string, discordUserId: string): Promise<ApiPlayer> {
+    await apiLinkDiscord(guildId, fromId, null);
+    try {
+        return await apiLinkDiscord(guildId, toId, discordUserId);
+    } catch (err) {
+        await apiLinkDiscord(guildId, fromId, discordUserId);
+        throw err;
+    }
+}
+
 async function grantRoles({ guild, user }: ChatInputCommandInteraction, player: ApiPlayer): Promise<string> {
     if (!guild) return '';
     const member = await guild.members.fetch(user.id);
@@ -51,8 +62,9 @@ async function linkTo(interaction: ChatInputCommandInteraction, guildId: string,
         ? await createPlayer(guildId, choice.slice(CREATE_PREFIX.length).trim(), userId)
         : choice;
     const moving = current && current.id !== targetId;
-    if (moving) await apiLinkDiscord(guildId, current.id, null);
-    const player = await apiLinkDiscord(guildId, targetId, userId);
+    const player = moving
+        ? await moveLink(guildId, current.id, targetId, userId)
+        : await apiLinkDiscord(guildId, targetId, userId);
 
     const createdNote = creating ? ' (new player created)' : '';
     const movedNote = moving ? ` (moved from **${current.displayName}**)` : '';
