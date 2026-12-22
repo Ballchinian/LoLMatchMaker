@@ -67,7 +67,7 @@ test('a vote closed while its thread is being created is closed for good', async
 
     assert.equal(isVoteRunning('match:cancel'), false);
     assert.equal(vote.pollTexts.length, 1);
-    assert.match(vote.pollTexts[0]!, /An admin cancelled the match\./);
+    assert.match(vote.pollTexts[0] ?? '', /An admin cancelled the match\./);
     assert.deepEqual(vote.threadCalls, ['locked', 'archived']);
 });
 

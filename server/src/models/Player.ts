@@ -87,7 +87,7 @@ export interface PublicPlayer {
   createdAt: string;
 }
 
-type PlayerModel = Model<PlayerAttrs, {}, PlayerMethods>;
+type PlayerModel = Model<PlayerAttrs, object, PlayerMethods>;
 export type PlayerDoc = HydratedDocument<PlayerAttrs, PlayerMethods>;
 
 const riotSnapshotSchema = new Schema<RiotSnapshot>(

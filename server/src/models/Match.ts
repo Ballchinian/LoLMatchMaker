@@ -1,4 +1,4 @@
-import { Schema, model, type Model, type HydratedDocument, Types } from 'mongoose';
+import { Schema, model, type Model, type HydratedDocument, type Types } from 'mongoose';
 import type { Actor, CreatorActor } from '../middleware/auth';
 
 /*

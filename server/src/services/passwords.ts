@@ -9,10 +9,10 @@ export function hashPassword(password: string): string {
 }
 
 export function verifyPassword(password: string, stored: string): boolean {
-    const parts = stored.split('$');
-    if (parts.length !== 3 || parts[0] !== 's2') return false;
-    const hash = scryptSync(password, parts[1]!, 64);
-    const expected = Buffer.from(parts[2]!, 'hex');
+    const [scheme, salt, storedHash, ...extra] = stored.split('$');
+    if (scheme !== 's2' || salt === undefined || storedHash === undefined || extra.length > 0) return false;
+    const hash = scryptSync(password, salt, 64);
+    const expected = Buffer.from(storedHash, 'hex');
     if (hash.length !== expected.length) return false;
     return timingSafeEqual(hash, expected);
 }
@@ -21,10 +21,7 @@ const KEY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
 
 //About 93 bits, so a key cannot be guessed
 export function newServerKey(): string {
-    const bytes = randomBytes(16);
-    let out = '';
-    for (let i = 0; i < 16; i++) out += KEY_ALPHABET[bytes[i]! % KEY_ALPHABET.length];
-    return out;
+    return Array.from(randomBytes(16), (byte) => KEY_ALPHABET.charAt(byte % KEY_ALPHABET.length)).join('');
 }
 
 //With none of these set, a restart logs every server admin out
@@ -59,14 +56,13 @@ export function signServerToken(guildId: string, version: number): string {
 
 //Callers must still compare the version with the server's current one
 export function verifyServerToken(token: string): ServerTokenClaims | null {
-    const parts = token.split('.');
-    if (parts.length !== 3 || parts[0] !== TOKEN_PREFIX) return null;
-    const expected = sign(parts[1]!);
-    const got = Buffer.from(parts[2]!);
-    const want = Buffer.from(expected);
+    const [prefix, encoded, signature, ...extra] = token.split('.');
+    if (prefix !== TOKEN_PREFIX || encoded === undefined || signature === undefined || extra.length > 0) return null;
+    const got = Buffer.from(signature);
+    const want = Buffer.from(sign(encoded));
     if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
     try {
-        const payload = JSON.parse(Buffer.from(parts[1]!, 'base64url').toString()) as {
+        const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString()) as {
             g?: string;
             v?: number;
             exp?: number;

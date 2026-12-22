@@ -111,7 +111,7 @@ export async function syncMemberRoles(
     return targetName ?? 'Unranked';
 }
 
-export async function clearMemberRoles(guild: Guild, member: GuildMember): Promise<void> {
+export async function clearMemberRoles(member: GuildMember): Promise<void> {
     const names = new Set([config.LINKED_ROLE_NAME, ...Object.values(TIER_DISPLAY)]);
     const toRemove = member.roles.cache.filter((r) => names.has(r.name)).map((r) => r.id);
     if (toRemove.length) await member.roles.remove(toRemove, 'Match Maker unlink');

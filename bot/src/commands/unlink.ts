@@ -8,7 +8,7 @@ import { isInOpenMatch } from './openMatch';
 async function clearRoles(guild: Guild | null, discordUserId: string): Promise<void> {
     if (!guild) return;
     const member = await guild.members.fetch(discordUserId).catch(() => null);
-    if (member) await clearMemberRoles(guild, member).catch(() => undefined);
+    if (member) await clearMemberRoles(member).catch(() => undefined);
 }
 
 async function unlinkOther(

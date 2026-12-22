@@ -1,4 +1,4 @@
-import { Schema, model, type Model, type HydratedDocument, Types } from 'mongoose';
+import { Schema, model, type Model, type HydratedDocument, type Types } from 'mongoose';
 
 //'cleanup' is queued by the server, never by a button
 export type BotCommandAction = 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup';

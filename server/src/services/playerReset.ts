@@ -58,9 +58,9 @@ function storedSeedRating(player: PlayerDoc) {
 export async function resetPlayer(player: PlayerDoc) {
   const before = resetView(player);
   const { gameName, tagLine } = player.riot ?? {};
-  const refreshedFromRiot = Boolean(player.source === 'riot' && riotEnabled && gameName && tagLine);
-  const rating = refreshedFromRiot
-    ? await freshRiotRating(gameName!, tagLine!, player.guildId ?? null)
+  const riotId = player.source === 'riot' && riotEnabled && gameName && tagLine ? { gameName, tagLine } : null;
+  const rating = riotId
+    ? await freshRiotRating(riotId.gameName, riotId.tagLine, player.guildId ?? null)
     : storedSeedRating(player);
 
   await Player.updateOne(
@@ -70,5 +70,5 @@ export async function resetPlayer(player: PlayerDoc) {
   ).exec();
   const fresh = await Player.findById(player._id).exec();
   if (!fresh) throw new ApiError(404, 'Player vanished during reset.');
-  return { player: fresh.toPublic(), before, after: resetView(fresh), refreshedFromRiot };
+  return { player: fresh.toPublic(), before, after: resetView(fresh), refreshedFromRiot: riotId !== null };
 }

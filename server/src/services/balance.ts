@@ -59,9 +59,9 @@ function* combinations(n: number, k: number): Generator<number[]> {
     yield idx.slice();
     let i = k - 1;
     while (i >= 0 && idx[i] === i + n - k) i--;
-    if (i < 0) return;
-    idx[i]!++;
-    for (let j = i + 1; j < k; j++) idx[j] = idx[j - 1]! + 1;
+    const current = idx[i];
+    if (current === undefined) return;
+    for (let j = i; j < k; j++) idx[j] = current + 1 + (j - i);
   }
 }
 

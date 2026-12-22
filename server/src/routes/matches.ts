@@ -11,7 +11,7 @@ import { confirmMatch, reverseMatch } from '../services/matchResults';
 import { newProposalToken, ownsProposal, resolveProposer } from '../services/proposals';
 import { enqueueCleanup } from '../services/channelCleanup';
 import { ApiError, asyncHandler } from '../middleware/errors';
-import { guildFilter, requireWriter, resolveCreator, type Actor } from '../middleware/auth';
+import { guildFilter, requireWriter, resolveCreator, writerOf, type Actor } from '../middleware/auth';
 
 export const matchesRouter = Router();
 
@@ -147,7 +147,7 @@ matchesRouter.post(
     }
 
     const wasInProgress = match.status === 'inProgress';
-    const players = await confirmMatch(match, effectiveWinner, req.actor!);
+    const players = await confirmMatch(match, effectiveWinner, writerOf(req));
     if (wasInProgress) await enqueueCleanup(match, req.actor);
     res.json({ match, players });
   }),
@@ -193,7 +193,7 @@ matchesRouter.post(
     if (match.status !== 'confirmed') {
       throw new ApiError(409, 'Only confirmed matches can be reversed.');
     }
-    const players = await reverseMatch(match, req.actor!);
+    const players = await reverseMatch(match, writerOf(req));
     res.json({ match, players });
   }),
 );
