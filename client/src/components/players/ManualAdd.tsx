@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage, getPlayers, injectManualPlayer } from '../../api/client';
 import { DIVISIONS, TIERS, type Division, type Tier } from '../../api/types';
 import { collectTags } from '../../lib/tags';
+import { NumberInput } from '../NumberInput';
 import { TagPicker } from '../TagPicker';
 import { Card, btnGhost, btnPrimary, inputCls } from '../ui';
 import { Field } from './Field';
@@ -21,19 +22,6 @@ function options(values: readonly string[]) {
             {value}
         </option>
     ));
-}
-
-function NumberInput({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) {
-    return (
-        <input
-            type="number"
-            className={inputCls}
-            value={value}
-            min={0}
-            max={max}
-            onChange={(e) => onChange(Number(e.target.value))}
-        />
-    );
 }
 
 function RankFields({ rank, onChange }: { rank: Rank; onChange: (rank: Rank) => void }) {
@@ -55,7 +43,12 @@ function RankFields({ rank, onChange }: { rank: Rank; onChange: (rank: Rank) => 
                 </select>
             </Field>
             <Field label="LP">
-                <NumberInput value={rank.leaguePoints} max={2000} onChange={(leaguePoints) => onChange({ ...rank, leaguePoints })} />
+                <NumberInput
+                    className={inputCls}
+                    value={rank.leaguePoints}
+                    max={2000}
+                    onChange={(leaguePoints) => onChange({ ...rank, leaguePoints })}
+                />
             </Field>
         </div>
     );
@@ -109,7 +102,7 @@ export function ManualAdd() {
                     <RankFields rank={rank} onChange={setRank} />
                 ) : (
                     <Field label="Raw MMR (0-6000)">
-                        <NumberInput value={mmr} max={6000} onChange={setMmr} />
+                        <NumberInput className={inputCls} value={mmr} max={6000} onChange={setMmr} />
                     </Field>
                 )}
                 <Field label="Tags (optional)">
