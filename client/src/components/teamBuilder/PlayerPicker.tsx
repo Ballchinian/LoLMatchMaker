@@ -43,7 +43,7 @@ function PickerHeader({ players, filter }: { players: Player[]; filter: PlayerFi
 }
 
 function PickerRow({ player, selected, onToggle }: { player: Player; selected: boolean; onToggle: () => void }) {
-    const boxTone = selected ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600 text-transparent';
+    const boxTone = selected ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-600 text-transparent';
     return (
         <button
             onClick={onToggle}
@@ -55,7 +55,7 @@ function PickerRow({ player, selected, onToggle }: { player: Player; selected: b
             <span className="flex-1 min-w-0">
                 <span className="block truncate font-medium text-white">{player.displayName}</span>
                 {player.tags.length > 0 && (
-                    <span className="block truncate text-xs text-slate-500">{player.tags.join(' · ')}</span>
+                    <span className="block truncate text-xs text-slate-400">{player.tags.join(' · ')}</span>
                 )}
             </span>
             <RankBadge rank={player.rank} size="sm" />
@@ -76,7 +76,7 @@ export function PlayerPicker({ players }: { players: Player[] }) {
                     <PickerRow key={p.id} player={p} selected={selectedIds.includes(p.id)} onToggle={() => toggle(p.id)} />
                 ))}
                 {filter.visible.length === 0 && (
-                    <p className="px-5 py-6 text-sm text-slate-500">No players match the selected tags.</p>
+                    <p className="px-5 py-6 text-sm text-slate-400">No players match the selected tags.</p>
                 )}
             </div>
         </Card>

@@ -27,7 +27,7 @@ export function TagFilterBar({
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs uppercase tracking-wide text-slate-500">Filter</span>
+        <span className="text-xs uppercase tracking-wide text-slate-400">Filter</span>
         {tags.map((t) => {
             const key = t.toLowerCase();
             return (

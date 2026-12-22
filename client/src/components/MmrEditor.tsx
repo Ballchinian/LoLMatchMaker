@@ -45,7 +45,7 @@ function MmrForm({
             <MmrField label="Current" value={mmr} onChange={setMmr} />
             <button
                 type="submit"
-                className="rounded bg-indigo-500 px-2 py-0.5 font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                className="rounded bg-indigo-600 px-2 py-0.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                 disabled={saving}
             >
                 {saving ? 'Saving...' : 'Save'}
@@ -71,7 +71,7 @@ export function MmrEditor({ player }: { player: Player }) {
 
     if (!open) {
         return (
-            <button type="button" className="text-xs text-slate-500 hover:text-indigo-300" onClick={() => setOpen(true)}>
+            <button type="button" className="text-xs text-slate-400 hover:text-indigo-300" onClick={() => setOpen(true)}>
                 ✎ edit MMR
             </button>
         );

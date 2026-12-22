@@ -15,9 +15,9 @@ function recordOf({ source, region, wins, losses, gamesPlayed }: Player): string
 function Rating({ player }: { player: Player }) {
     return (
         <div className="w-16 text-right">
-            <p className="text-xs text-slate-500">MMR</p>
+            <p className="text-xs text-slate-400">MMR</p>
             <p className="font-bold text-indigo-300">{player.effectiveMmr}</p>
-            <p className="text-[11px] text-slate-500" title="Rating uncertainty (±): lower = more settled">±{player.rd}</p>
+            <p className="text-[11px] text-slate-400" title="Rating uncertainty (±): lower = more settled">±{player.rd}</p>
         </div>
     );
 }
@@ -51,7 +51,7 @@ export function RosterRow({
     return (
         <div className="px-5 py-3">
             <div className="flex items-center gap-4">
-                <span className="w-6 text-center text-sm text-slate-500">{position}</span>
+                <span className="w-6 text-center text-sm text-slate-400">{position}</span>
                 <div className="flex-1">
                     <button
                         type="button"
@@ -61,7 +61,7 @@ export function RosterRow({
                     >
                         {player.displayName}
                     </button>
-                    <p className="text-xs text-slate-500">{recordOf(player)}</p>
+                    <p className="text-xs text-slate-400">{recordOf(player)}</p>
                 </div>
                 <RankBadge rank={player.rank} size="sm" />
                 <Rating player={player} />

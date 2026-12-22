@@ -2,12 +2,12 @@ import type { RosterEntry } from '../../api/types';
 
 function RatingChange({ entry }: { entry: RosterEntry }) {
     if (entry.before == null || entry.after == null) {
-        return <span className="text-slate-500">{entry.mmrAtCreate}</span>;
+        return <span className="text-slate-400">{entry.mmrAtCreate}</span>;
     }
     const gained = (entry.delta ?? 0) >= 0;
     return (
         <span className="flex items-center gap-2">
-            <span className="text-slate-500">
+            <span className="text-slate-400">
                 {entry.before}→{entry.after}
             </span>
             <span className={gained ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-400'}>

@@ -31,9 +31,9 @@ export function BalanceControls({
                         Clear teams
                     </button>
                 )}
-                {!canBalance && <span className="text-sm text-slate-500">Pick at least 2 players.</span>}
+                {!canBalance && <span className="text-sm text-slate-400">Pick at least 2 players.</span>}
             </div>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-slate-400">
                 Auto-balance fills the teams fairly; then drag players between the team boxes and the bench
                 (click a team player to bench them, click a bench player to unselect them). The ⇄ / ↧ / →A /
                 →B buttons still work too. On a touch screen, tap a player to pick them up, then tap Team A,

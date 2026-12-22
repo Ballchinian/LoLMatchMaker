@@ -78,7 +78,7 @@ export function Constraints({ byId }: { byId: Map<string, Player> }) {
         <Card>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Constraints</h3>
             {selectedIds.length < 2 ? (
-                <p className="text-sm text-slate-500">Select at least two players to add constraints.</p>
+                <p className="text-sm text-slate-400">Select at least two players to add constraints.</p>
             ) : (
                 <>
                     <AddConstraint nameOf={nameOf} />
@@ -86,7 +86,7 @@ export function Constraints({ byId }: { byId: Map<string, Player> }) {
                         <ConstraintChips type="same" nameOf={nameOf} />
                         <ConstraintChips type="opposite" nameOf={nameOf} />
                         {sameTeam.length === 0 && oppositeTeam.length === 0 && (
-                            <p className="text-sm text-slate-500">No constraints, fully free balancing.</p>
+                            <p className="text-sm text-slate-400">No constraints, fully free balancing.</p>
                         )}
                     </div>
                 </>

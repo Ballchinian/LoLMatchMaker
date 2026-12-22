@@ -59,7 +59,7 @@ export default function MatchesPage() {
             )}
             <Section title={`History (${earlier.length})`} tone="text-slate-400">
                 {earlier.length === 0 && (
-                    <Card><span className="text-slate-500">{latest ? 'No earlier games.' : 'No confirmed games yet.'}</span></Card>
+                    <Card><span className="text-slate-400">{latest ? 'No earlier games.' : 'No confirmed games yet.'}</span></Card>
                 )}
                 {earlier.map((m) => <HistoryCard key={m._id} match={m} />)}
             </Section>

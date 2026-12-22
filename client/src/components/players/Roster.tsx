@@ -50,7 +50,7 @@ export function Roster() {
                         <RosterRow key={p.id} player={p} position={i + 1} allTags={allTags} onOpenHistory={() => setHistoryOf(p)} />
                     ))}
                     {filter.visible.length === 0 && (
-                        <p className="px-5 py-6 text-sm text-slate-500">No players match the selected tags.</p>
+                        <p className="px-5 py-6 text-sm text-slate-400">No players match the selected tags.</p>
                     )}
                 </div>
             </Card>

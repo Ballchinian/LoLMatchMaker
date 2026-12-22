@@ -85,7 +85,7 @@ function AdminActions({ inProgress, actions }: { inProgress: boolean; actions: A
 function ProposerActions({ discard }: { discard: Actions['discard'] }) {
     return (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-            <p className="text-sm text-slate-500">Your proposal, awaiting the lobby/an admin.</p>
+            <p className="text-sm text-slate-400">Your proposal, awaiting the lobby/an admin.</p>
             <DeleteButton
                 discard={discard}
                 className="ml-auto"
@@ -98,7 +98,7 @@ function ProposerActions({ discard }: { discard: Actions['discard'] }) {
 
 function WaitingNote({ inProgress }: { inProgress: boolean }) {
     return (
-        <p className="mt-4 text-sm text-slate-500">
+        <p className="mt-4 text-sm text-slate-400">
             {inProgress
                 ? 'Being played on Discord. Confirm or cancel it from there (or as an admin).'
                 : 'Awaiting an admin to confirm the winner.'}

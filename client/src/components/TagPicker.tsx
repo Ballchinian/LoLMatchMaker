@@ -8,7 +8,7 @@ function TagChip({ tag, disabled, onRemove }: { tag: string; disabled: boolean; 
             {tag}
             <button
                 type="button"
-                className="text-slate-500 hover:text-rose-300"
+                className="text-slate-400 hover:text-rose-300"
                 onClick={onRemove}
                 aria-label={`Remove tag ${tag}`}
                 title="Remove tag"
@@ -47,7 +47,7 @@ function NewTag({ disabled, onCreate }: { disabled: boolean; onCreate: (tag: str
         return (
             <button
                 type="button"
-                className="rounded-full border border-dashed border-slate-700 px-2 py-0.5 text-xs text-slate-500 hover:border-indigo-500 hover:text-indigo-300"
+                className="rounded-full border border-dashed border-slate-700 px-2 py-0.5 text-xs text-slate-400 hover:border-indigo-500 hover:text-indigo-300"
                 onClick={() => setDraft('')}
                 disabled={disabled}
                 title="Create a brand-new tag"
@@ -76,7 +76,7 @@ function NewTag({ disabled, onCreate }: { disabled: boolean; onCreate: (tag: str
             aria-label="New tag"
             placeholder="new tag"
             disabled={disabled}
-            className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 outline-none focus:border-indigo-400"
+            className="w-24 rounded-full border border-dashed border-indigo-500/60 bg-transparent px-2 py-0.5 text-xs text-slate-200 placeholder:text-slate-400 outline-none focus:border-indigo-400"
         />
     );
 }

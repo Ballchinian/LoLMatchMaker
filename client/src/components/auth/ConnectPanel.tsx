@@ -77,13 +77,13 @@ export function ConnectPanel({
                     <button
                         onClick={form.submit}
                         disabled={form.busy}
-                        className="rounded-lg bg-indigo-500 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                        className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                     >
                         {form.busy ? 'Checking...' : actor ? 'Switch / reunlock' : 'Connect'}
                     </button>
                 </div>
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-slate-500">
+            <p className="mt-2 text-[11px] leading-snug text-slate-400">
                 Tip: the link in your Discord <span className="font-mono">#info</span> channel scopes the
                 site in one click, then you only need the admin password here. Use "View as player" to drop
                 admin without leaving the server.

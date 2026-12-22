@@ -72,7 +72,7 @@ function MatchHeading({ match, label, playing }: { match: MatchRecord; label: st
                 {playing ? 'In game' : 'Proposed'}
             </span>
             <span className="font-semibold text-white">{label}</span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-400">
                 {match.teamA.length}v{match.teamB.length}
                 {match.reportedBy ? ` · proposed by ${match.reportedBy}` : ''}
             </span>

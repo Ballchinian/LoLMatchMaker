@@ -22,7 +22,7 @@ function ProposalFields({ assign, byId, proposal, onChange }: FieldsProps) {
     const set = (change: Partial<Proposal>) => onChange({ ...proposal, ...change });
     return (
         <>
-            <label htmlFor="proposer" className="text-xs text-slate-500">I am:</label>
+            <label htmlFor="proposer" className="text-xs text-slate-400">I am:</label>
             <select id="proposer" className={inputCls} value={proposal.proposerId} onChange={(e) => set({ proposerId: e.target.value })}>
                 <option value="">Pick yourself...</option>
                 {[...assign.a, ...assign.b].map((id) => (
@@ -31,7 +31,7 @@ function ProposalFields({ assign, byId, proposal, onChange }: FieldsProps) {
                     </option>
                 ))}
             </select>
-            <label htmlFor="reported-by" className="text-xs text-slate-500">Reported by:</label>
+            <label htmlFor="reported-by" className="text-xs text-slate-400">Reported by:</label>
             <input
                 id="reported-by"
                 className={`${inputCls} w-40`}
@@ -39,7 +39,7 @@ function ProposalFields({ assign, byId, proposal, onChange }: FieldsProps) {
                 onChange={(e) => set({ reportedBy: e.target.value })}
                 placeholder="your name (optional)"
             />
-            <label htmlFor="claimed-winner" className="text-xs text-slate-500">Winner you claim:</label>
+            <label htmlFor="claimed-winner" className="text-xs text-slate-400">Winner you claim:</label>
             <select
                 id="claimed-winner"
                 className={inputCls}
@@ -70,7 +70,7 @@ export function ProposeMatch({
     return (
         <div className="mt-4 border-t border-slate-800 pt-4">
             <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">Propose this match</p>
-            <p className="mb-3 text-xs text-slate-500">
+            <p className="mb-3 text-xs text-slate-400">
                 Propose this matchup as a game to play. Pick which player YOU are, non-admins can
                 have one open proposal at a time, and you can delete your own proposal from the
                 Matches tab. The lobby starts it from Discord with /match setup.
@@ -80,9 +80,9 @@ export function ProposeMatch({
                 <button className={btnPrimary} disabled={!teamsReady || !proposerId || save.isPending} onClick={propose}>
                     Propose match
                 </button>
-                {!teamsReady && <span className="text-xs text-slate-500">Both teams need a player.</span>}
+                {!teamsReady && <span className="text-xs text-slate-400">Both teams need a player.</span>}
                 {teamsReady && !proposerId && (
-                    <span className="text-xs text-slate-500">Pick which player you are.</span>
+                    <span className="text-xs text-slate-400">Pick which player you are.</span>
                 )}
             </div>
             <SaveError save={save} />

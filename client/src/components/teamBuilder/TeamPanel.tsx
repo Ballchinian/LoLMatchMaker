@@ -62,7 +62,7 @@ export function TeamPanel({
                     const player = byId.get(id);
                     return player && <TeamRow key={id} board={board} player={player} side={side} />;
                 })}
-                {ids.length === 0 && <li className="px-1 py-2 text-xs text-slate-600">empty, drop or tap players here</li>}
+                {ids.length === 0 && <li className="px-1 py-2 text-xs text-slate-400">empty, drop or tap players here</li>}
             </ul>
         </DropZone>
     );
