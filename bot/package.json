@@ -11,7 +11,8 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "register": "tsx src/discord/register.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/cancelMatch.test.ts"
   },
   "license": "MIT",
   "dependencies": {
