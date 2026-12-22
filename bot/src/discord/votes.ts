@@ -99,14 +99,16 @@ function votedLine({ settings, voters }: Vote): string {
 
 function castVote({ settings, voters }: Vote, side: 0 | 1, userId: string): string {
     const choice = settings.options[side].label;
-    const switched = voters[1 - side].delete(userId);
+    const switched = voters[side === 0 ? 1 : 0].delete(userId);
     if (!switched && voters[side].delete(userId)) return '↩️ Your vote was withdrawn.';
     voters[side].add(userId);
     return switched ? `🔄 Switched: to **${choice}**.` : `✔️ Vote recorded: **${choice}**.`;
 }
 
 function decidedOption({ settings, voters, needed }: Vote): VoteOption | undefined {
-    return settings.options.find((_option, i) => voters[i].size >= needed[i]);
+    if (voters[0].size >= needed[0]) return settings.options[0];
+    if (voters[1].size >= needed[1]) return settings.options[1];
+    return undefined;
 }
 
 async function handleClick(vote: Vote, btn: ButtonInteraction): Promise<void> {
