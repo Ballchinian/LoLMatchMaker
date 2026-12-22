@@ -2,6 +2,8 @@ import { ActivityType, ChannelType, Client, Events, GatewayIntentBits, MessageFl
 import { config } from './config';
 import { commandMap } from './commands/index';
 import { registerCommandsForGuild, registerCommandsForGuilds } from './discord/registerCommands';
+import { runCleanup } from './discord/matchTeardown';
+import { fetchCommandThreads, findCommandsChannel } from './discord/matchThreads';
 import { sweepOrphanedChannels } from './discord/voice';
 import { closeMatchVotes } from './discord/votes';
 import {
@@ -13,7 +15,7 @@ import {
     apiStopMatch,
     type ApiMatch,
 } from './api';
-import { fetchCommandThreads, findCommandsChannel, performAction, runCleanup } from './commands/matchActions';
+import { performAction } from './commands/matchActions';
 
 const client = new Client({
     intents: [
