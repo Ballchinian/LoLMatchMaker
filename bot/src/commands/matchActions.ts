@@ -13,6 +13,7 @@ import { runCleanup, teardown, withErrors } from '../discord/matchTeardown';
 import { ensureMatchThread } from '../discord/matchThreads';
 import { syncMemberRoles } from '../discord/roles';
 import { createMatchChannels, ensureCategory, findMatchChannels, moveMembers } from '../discord/voice';
+import { matchLabel } from '../matchLabel';
 
 interface Team {
     linked: string[];
@@ -171,7 +172,7 @@ export async function performAction(
     const byId = new Map(players.map((p) => [p.id, p]));
     const a = resolve(match.teamA, byId);
     const b = resolve(match.teamB, byId);
-    const label = match.name ?? `#${match._id.slice(-4)}`;
+    const label = matchLabel(match);
     const game: Game = { guild, match, label, a, b, linked: [...a.linked, ...b.linked] };
 
     switch (sub) {

@@ -9,7 +9,8 @@ import type { Command } from './types';
 import { apiGetMatches, type ApiMatch } from '../api';
 import { closeMatchVotes, closeVote, pickWinnerEphemeral, voteKey } from '../discord/votes';
 import { performAction } from './matchActions';
-import { allowedStates, loadMatchRequest, matchLabel, type MatchRequest } from './matchRequest';
+import { matchLabel } from '../matchLabel';
+import { allowedStates, loadMatchRequest, type MatchRequest } from './matchRequest';
 import { openVote } from './matchVoting';
 
 //Discord drops an autocomplete that takes over 3 seconds

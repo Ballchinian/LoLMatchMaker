@@ -1,6 +1,7 @@
 import type { ChatInputCommandInteraction, Guild } from 'discord.js';
 import { apiDetectWinner, apiGetMatches, apiGetPlayers, type ApiMatch, type ApiPlayer } from '../api';
 import { isAdmin } from '../discord/guards';
+import { matchLabel } from '../matchLabel';
 
 export interface MatchRequest {
     interaction: ChatInputCommandInteraction;
@@ -26,10 +27,6 @@ const ALLOWED_STATES: Record<string, ApiMatch['status'][]> = {
 
 export function allowedStates(sub: string | null): ApiMatch['status'][] {
     return ALLOWED_STATES[sub ?? ''] ?? [];
-}
-
-export function matchLabel(match: ApiMatch): string {
-    return match.name ?? `#${match._id.slice(-4)}`;
 }
 
 async function findWinner(interaction: ChatInputCommandInteraction, guildId: string, matchId: string) {
