@@ -68,7 +68,7 @@ interface VoteSettings {
 interface Vote {
     settings: VoteSettings;
     poll: Message;
-    thread: PublicThreadChannel | null;
+    thread: Promise<PublicThreadChannel | null>;
     needed: [number, number];
     voters: [Set<string>, Set<string>];
 }
@@ -129,8 +129,8 @@ async function outcomeText({ settings, thread }: Vote, reason: string, keepThrea
     if (reason.startsWith('closed:')) return `⚙️ ${reason.slice('closed:'.length)}`;
     if (!reason.startsWith('decided:')) return settings.expiredText;
     //Renamed before acting: the action looks the chat thread up by name
-    if (keepThread && thread && settings.persistThreadName) {
-        await thread.setName(settings.persistThreadName).catch(() => undefined);
+    if (keepThread && settings.persistThreadName) {
+        await (await thread)?.setName(settings.persistThreadName).catch(() => undefined);
     }
     return settings.onDecided(reason.slice('decided:'.length));
 }
@@ -160,7 +160,7 @@ async function finishVote(vote: Vote, reason: string): Promise<void> {
             .edit({ content: `❌ The vote ended but the follow-up failed: ${(err as Error).message}`, components })
             .catch(() => undefined);
     }
-    await removeLater(poll, keepThread ? null : thread);
+    await removeLater(poll, keepThread ? null : await thread);
 }
 
 export async function runVote(settings: VoteSettings): Promise<void> {
@@ -172,12 +172,12 @@ export async function runVote(settings: VoteSettings): Promise<void> {
         componentType: ComponentType.Button,
         time: POLL_DURATION_MS,
     });
-    //Registered before the thread exists, so an admin can stop the vote straight away
     activeVotes.set(key, collector);
-    const thread = await poll
+    const thread = poll
         .startThread({ name: threadName, autoArchiveDuration: ThreadAutoArchiveDuration.OneHour })
         .catch(() => null);
 
+    //Listening before the thread exists: an admin can close the vote, and players can click, straight away
     const vote: Vote = { settings, poll, thread, needed, voters: [new Set(), new Set()] };
     collector.on('collect', async (btn) => {
         await handleClick(vote, btn);
@@ -185,6 +185,7 @@ export async function runVote(settings: VoteSettings): Promise<void> {
         if (winner) collector.stop(`decided:${winner.id}`);
     });
     collector.on('end', (_collected, reason) => finishVote(vote, reason));
+    await thread;
 }
 
 export async function pickWinnerEphemeral(
