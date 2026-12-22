@@ -10,12 +10,12 @@ import { PlayerPicker } from '../components/teamBuilder/PlayerPicker';
 import { EMPTY_PROPOSAL, ProposeMatch } from '../components/teamBuilder/ProposeMatch';
 import { RecordResult } from '../components/teamBuilder/RecordResult';
 import { DragGhost, TeamBoard } from '../components/teamBuilder/TeamBoard';
-import { useDragAssign } from '../components/teamBuilder/useDragAssign';
+import { useDragAssign, type Board } from '../components/teamBuilder/useDragAssign';
 import { useSaveMatch } from '../components/teamBuilder/useSaveMatch';
 
 const NO_TEAMS = { a: [], b: [] };
 
-function useAutoBalance(board: ReturnType<typeof useDragAssign>, setNotice: (notice: string | null) => void) {
+function useAutoBalance(board: Board, setNotice: (notice: string | null) => void) {
   const { selectedIds, sameTeam, oppositeTeam, addExcludeKey } = useSelection();
   const [totalValid, setTotalValid] = useState(0);
   const balance = useMutation({
