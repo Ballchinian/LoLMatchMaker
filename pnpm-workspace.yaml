@@ -35,18 +35,3 @@ catalog:
 
 allowBuilds:
   esbuild: true
-
-minimumReleaseAgeExclude:
-  - '@biomejs/biome@2.6.12'
-  - '@biomejs/cli-android-arm64@2.6.12'
-  - '@biomejs/cli-android-x64@2.6.12'
-  - '@biomejs/cli-darwin-arm64@2.6.12'
-  - '@biomejs/cli-darwin-x64@2.6.12'
-  - '@biomejs/cli-linux-arm64-musl@2.6.12'
-  - '@biomejs/cli-linux-arm64@2.6.12'
-  - '@biomejs/cli-linux-x64-musl@2.6.12'
-  - '@biomejs/cli-linux-x64@2.6.12'
-  - '@biomejs/cli-win32-arm64@2.6.12'
-  - '@biomejs/cli-win32-x64@2.6.12'
-  - '@vitejs/plugin-react@6.4.0'
-  - axios@1.23.0
