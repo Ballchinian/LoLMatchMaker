@@ -10,4 +10,5 @@ export const ACTION_LABEL: Record<BotAction, string> = {
     confirm: 'Confirm winner',
     delete: 'Delete match',
     cleanup: 'Return players to Lobby',
+    syncroles: 'Update rank roles',
 };

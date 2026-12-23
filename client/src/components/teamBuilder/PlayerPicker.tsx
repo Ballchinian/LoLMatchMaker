@@ -54,13 +54,15 @@ function PickerRow({ player, selected, onToggle }: { player: Player; selected: b
             }`}
         >
             <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${boxTone}`}>{selected && '✓'}</span>
-            <span className="flex-1 min-w-0">
-                <span className="block truncate font-medium text-white">{player.displayName}</span>
-                {player.tags.length > 0 && (
-                    <span className="block truncate text-xs text-slate-400">{player.tags.join(' · ')}</span>
-                )}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="max-w-full grow">
+                    <span className="block truncate font-medium text-white">{player.displayName}</span>
+                    {player.tags.length > 0 && (
+                        <span className="block truncate text-xs text-slate-400">{player.tags.join(' · ')}</span>
+                    )}
+                </span>
+                <RankBadge rank={player.rank} size="sm" />
             </span>
-            <RankBadge rank={player.rank} size="sm" />
             <Value player={player} />
         </button>
     );

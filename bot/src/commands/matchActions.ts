@@ -99,12 +99,30 @@ async function join({ guild, label, linked }: Game): Promise<string> {
     return `✔️ Moved ${moved} player(s) into Game Comms for ${label}.`;
 }
 
-async function syncRankRoles(guild: Guild, players: ApiPlayer[]): Promise<void> {
+async function syncRankRoles(guild: Guild, players: ApiPlayer[]): Promise<{ synced: number; failed: string[] }> {
+    let synced = 0;
+    const failed: string[] = [];
     for (const p of players) {
         if (!p.discordUserId) continue;
         const member = await guild.members.fetch(p.discordUserId).catch(() => null);
-        if (member) await syncMemberRoles(guild, member, p.rank.tier).catch(() => undefined);
+        if (!member) continue;
+        try {
+            await syncMemberRoles(guild, member, p.rank.tier);
+            synced += 1;
+        } catch {
+            failed.push(p.displayName);
+        }
     }
+    return { synced, failed };
+}
+
+async function syncRoles({ guild, match, label }: Game, byId: Map<string, ApiPlayer>): Promise<string> {
+    const roster = [...match.teamA, ...match.teamB].flatMap((e) => byId.get(e.player) ?? []);
+    const { synced, failed } = await syncRankRoles(guild, roster);
+    if (failed.length > 0) {
+        return `❌ Couldn't update the rank role of ${failed.join(', ')}. The bot's role must sit above the rank roles.`;
+    }
+    return `✔️ Synced rank roles for ${synced} player(s) in **${label}**.`;
 }
 
 async function confirm(game: Game, winner?: 'A' | 'B'): Promise<string> {
@@ -190,6 +208,8 @@ export async function performAction(
             return deleteMatch(game);
         case 'cleanup':
             return runCleanup(guild, label, game.linked);
+        case 'syncroles':
+            return syncRoles(game, byId);
         default:
             return '❌ Unknown subcommand.';
     }
