@@ -4,6 +4,7 @@ import { pollCommandQueue } from './commandQueue.js';
 import { config } from './config.js';
 import { registerCommandsForGuild, registerCommandsForGuilds } from './discord/registerCommands.js';
 import { handleInteraction, removeChatFromCommandsChannel } from './interactions.js';
+import { startMemoryLog } from './memoryLog.js';
 import { updatePresence } from './presence.js';
 import { forgetGuild, sweepAllGuilds } from './sweep.js';
 
@@ -32,6 +33,7 @@ client.once(Events.ClientReady, async (c) => {
     void sweepAllGuilds(c);
     setInterval(() => void sweepAllGuilds(c), SWEEP_INTERVAL_MS);
     setInterval(() => void pollCommandQueue(c), QUEUE_POLL_INTERVAL_MS);
+    startMemoryLog();
 });
 
 client.on(Events.GuildCreate, async (guild) => {
