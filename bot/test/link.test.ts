@@ -3,7 +3,7 @@ import { afterEach, test } from 'node:test';
 import type { ChatInputCommandInteraction } from 'discord.js';
 
 Object.assign(process.env, { DISCORD_TOKEN: 'test', DISCORD_CLIENT_ID: 'test', BOT_TOKEN: 'test' });
-const { link } = await import('../src/commands/link');
+const { link } = await import('../src/commands/link.js');
 
 const realFetch = globalThis.fetch;
 afterEach(() => {

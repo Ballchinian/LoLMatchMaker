@@ -1,9 +1,9 @@
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction, type Guild } from 'discord.js';
-import type { Command } from './types';
-import { apiDeletePlayer, apiGetPlayers, apiLinkDiscord, type ApiPlayer } from '../api';
-import { isAdmin } from '../discord/guards';
-import { clearMemberRoles } from '../discord/roles';
-import { isInOpenMatch } from './openMatch';
+import type { Command } from './types.js';
+import { apiDeletePlayer, apiGetPlayers, apiLinkDiscord, type ApiPlayer } from '../api.js';
+import { isAdmin } from '../discord/guards.js';
+import { clearMemberRoles } from '../discord/roles.js';
+import { isInOpenMatch } from './openMatch.js';
 
 async function clearRoles(guild: Guild | null, discordUserId: string): Promise<void> {
     if (!guild) return;

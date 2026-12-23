@@ -5,8 +5,8 @@ import {
     type Interaction,
     type Message,
 } from 'discord.js';
-import { commandMap } from './commands/index';
-import { findCommandsChannel } from './discord/matchThreads';
+import { commandMap } from './commands/index.js';
+import { findCommandsChannel } from './discord/matchThreads.js';
 
 //Discord drops an interaction that gets no answer within 3 seconds, and then refuses any reply to it
 function isExpired(err: unknown): boolean {

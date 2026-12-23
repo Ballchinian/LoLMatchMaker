@@ -1,8 +1,8 @@
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
-import type { Command } from './types';
-import { apiGetPlayers, apiInjectRiotPlayer, apiLinkDiscord, type ApiPlayer } from '../api';
-import { syncMemberRoles } from '../discord/roles';
-import { isInOpenMatch } from './openMatch';
+import type { Command } from './types.js';
+import { apiGetPlayers, apiInjectRiotPlayer, apiLinkDiscord, type ApiPlayer } from '../api.js';
+import { syncMemberRoles } from '../discord/roles.js';
+import { isInOpenMatch } from './openMatch.js';
 
 //Marks a choice that creates this Riot ID instead of linking an existing player
 const CREATE_PREFIX = 'new:';

@@ -1,13 +1,13 @@
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction, type Guild } from 'discord.js';
-import type { Command } from './types';
-import { guidePosts, joinLink } from './serverGuide';
-import { isAdmin } from '../discord/guards';
-import { ensureAllRoles } from '../discord/roles';
-import { ensureCommandsChannel, ensureInfoChannel, replaceBotPosts } from '../discord/setupChannels';
-import { setupProblem } from '../discord/setupChecks';
-import { ensureLobbyChannel } from '../discord/voice';
-import { apiRegisterServer } from '../api';
-import { config } from '../config';
+import type { Command } from './types.js';
+import { guidePosts, joinLink } from './serverGuide.js';
+import { isAdmin } from '../discord/guards.js';
+import { ensureAllRoles } from '../discord/roles.js';
+import { ensureCommandsChannel, ensureInfoChannel, replaceBotPosts } from '../discord/setupChannels.js';
+import { setupProblem } from '../discord/setupChecks.js';
+import { ensureLobbyChannel } from '../discord/voice.js';
+import { apiRegisterServer } from '../api.js';
+import { config } from '../config.js';
 
 const data = new SlashCommandBuilder()
     .setName('setup')

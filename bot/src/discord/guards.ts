@@ -1,5 +1,5 @@
 import { PermissionFlagsBits, type ChatInputCommandInteraction } from 'discord.js';
-import { config } from '../config';
+import { config } from '../config.js';
 
 export async function isAdmin(interaction: ChatInputCommandInteraction): Promise<boolean> {
     if (!interaction.guild) return false;

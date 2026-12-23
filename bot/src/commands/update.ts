@@ -1,7 +1,7 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
-import type { Command } from './types';
-import { apiGetPlayers, apiUpdateRoles, type ChampPool } from '../api';
-import { champsOption } from './versatility';
+import type { Command } from './types.js';
+import { apiGetPlayers, apiUpdateRoles, type ChampPool } from '../api.js';
+import { champsOption } from './versatility.js';
 
 export const update: Command = {
     data: new SlashCommandBuilder()

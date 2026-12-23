@@ -9,22 +9,23 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
     "register": "tsx src/discord/register.ts",
     "lint": "biome lint --error-on-warnings --max-diagnostics=none",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test test/cancelMatch.test.ts test/link.test.ts test/votes.test.ts"
   },
   "license": "MIT",
   "dependencies": {
     "discord.js": "catalog:",
     "dotenv": "catalog:",
-    "tsx": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@types/node": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:"
   }
 }

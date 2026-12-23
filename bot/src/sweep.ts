@@ -1,11 +1,11 @@
 import type { Client, Guild } from 'discord.js';
-import { apiGetMatches, apiStopMatch, type ApiMatch } from './api';
-import { config } from './config';
-import { fetchCommandThreads, findCommandsChannel } from './discord/matchThreads';
-import { sweepOrphanedChannels } from './discord/voice';
-import { closeMatchVotes } from './discord/votes';
-import { matchLabel } from './matchLabel';
-import { updatePresence } from './presence';
+import { apiGetMatches, apiStopMatch, type ApiMatch } from './api.js';
+import { config } from './config.js';
+import { fetchCommandThreads, findCommandsChannel } from './discord/matchThreads.js';
+import { sweepOrphanedChannels } from './discord/voice.js';
+import { closeMatchVotes } from './discord/votes.js';
+import { matchLabel } from './matchLabel.js';
+import { updatePresence } from './presence.js';
 
 const MATCH_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 

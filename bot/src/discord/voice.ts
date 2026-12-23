@@ -7,7 +7,7 @@ import {
     type OverwriteResolvable,
     type VoiceChannel,
 } from 'discord.js';
-import { config } from '../config';
+import { config } from '../config.js';
 
 export async function ensureCategory(guild: Guild): Promise<CategoryChannel> {
     const existing = guild.channels.cache.find(

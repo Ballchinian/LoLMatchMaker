@@ -274,9 +274,6 @@ importers:
       dotenv:
         specifier: 'catalog:'
         version: 18.0.10
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.16
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -287,6 +284,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.16
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
