@@ -22,10 +22,12 @@ function TeamRow({ board, player, side }: { board: Board; player: Player; side: 
             id={player.id}
             side={side}
             title="Drag to a team or the bench · click to send to bench"
-            className="flex rounded-lg bg-slate-900/50 px-2 py-1.5"
+            className="flex flex-wrap gap-y-1 rounded-lg bg-slate-900/50 px-2 py-1.5"
         >
-            <span className="flex-1 truncate text-sm text-slate-200">{player.displayName}</span>
-            <RankBadge rank={player.rank} size="sm" />
+            <span className="w-full truncate text-sm text-slate-200">{player.displayName}</span>
+            <span className="mr-auto">
+                <RankBadge rank={player.rank} size="sm" />
+            </span>
             <Value player={player} />
             <MoveButton className={ROW_BUTTON} title={`Move to ${TEAM[other].label}`} onMove={() => board.moveTo(player.id, other)}>
                 ⇄
@@ -50,7 +52,7 @@ export function TeamPanel({
 }) {
     const ids = board.assign[side];
     return (
-        <DropZone board={board} side={side} className={`flex-1 bg-slate-950/40 p-4 ${TEAM[side].border}`}>
+        <DropZone board={board} side={side} className={`min-w-0 flex-1 bg-slate-950/40 p-3 ${TEAM[side].border}`}>
             <div className="mb-3 flex items-center justify-between">
                 <h4 className="font-bold text-white">{TEAM[side].label}</h4>
                 <span className="text-xs text-slate-400">
