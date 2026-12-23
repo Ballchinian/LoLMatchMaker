@@ -2,9 +2,9 @@
 # In the Netlify UI you can leave build settings blank: this file drives them.
 
 [build]
-  base = "client"
-  command = "npm run build"
-  publish = "dist"            # relative to base -> client/dist
+  base = "/"
+  command = "pnpm --filter lol-matchmaker-client build"
+  publish = "client/dist"
 
 [build.environment]
   NODE_VERSION = "24"
