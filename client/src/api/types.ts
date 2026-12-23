@@ -163,8 +163,8 @@ export interface HealthInfo {
 
 export interface BotCommandRecord {
     _id: string;
-    //'cleanup' is queued by the server, never by a button
-    action: 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup';
+    //'cleanup' and 'syncroles' are queued by the server, never by a button
+    action: 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup' | 'syncroles';
     match: string;
     matchLabel: string;
     winner?: 'A' | 'B';

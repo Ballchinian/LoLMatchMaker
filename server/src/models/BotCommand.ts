@@ -1,7 +1,7 @@
 import { Schema, model, type Model, type HydratedDocument, type Types } from 'mongoose';
 
-//'cleanup' is queued by the server, never by a button
-export type BotCommandAction = 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup';
+//'cleanup' and 'syncroles' are queued by the server, never by a button
+export type BotCommandAction = 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup' | 'syncroles';
 export type BotCommandStatus = 'queued' | 'running' | 'done' | 'error';
 
 //The bot has no public HTTP endpoint, so it polls this queue for what admins click
@@ -25,7 +25,11 @@ export type BotCommandDoc = HydratedDocument<BotCommandAttrs>;
 const botCommandSchema = new Schema<BotCommandAttrs, BotCommandModel>(
   {
     guildId: { type: String, default: null, index: true },
-    action: { type: String, enum: ['setup', 'split', 'join', 'cancel', 'confirm', 'delete', 'cleanup'], required: true },
+    action: {
+      type: String,
+      enum: ['setup', 'split', 'join', 'cancel', 'confirm', 'delete', 'cleanup', 'syncroles'],
+      required: true,
+    },
     match: { type: Schema.Types.ObjectId, ref: 'Match', required: true },
     matchLabel: { type: String, required: true },
     winner: { type: String, enum: ['A', 'B'] },

@@ -14,7 +14,7 @@
     "register": "tsx src/discord/register.ts",
     "lint": "biome lint --error-on-warnings --max-diagnostics=none",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test test/cancelMatch.test.ts test/link.test.ts test/votes.test.ts"
+    "test": "node --import tsx --test test/cancelMatch.test.ts test/link.test.ts test/syncRoles.test.ts test/votes.test.ts"
   },
   "dependencies": {
     "discord.js": "catalog:",

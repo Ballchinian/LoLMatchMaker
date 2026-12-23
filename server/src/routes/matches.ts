@@ -9,7 +9,7 @@ import { uniqueLobbyName } from '../services/lobbyName';
 import { assertPlayersFree, loadPlayers, rosterFrom, rosterIds } from '../services/matchRoster';
 import { confirmMatch, reverseMatch } from '../services/matchResults';
 import { newProposalToken, ownsProposal, resolveProposer } from '../services/proposals';
-import { enqueueCleanup } from '../services/channelCleanup';
+import { enqueueCleanup, enqueueRoleSync } from '../services/botQueue';
 import { ApiError, asyncHandler } from '../middleware/errors';
 import { guildFilter, requireWriter, resolveCreator, writerOf, type Actor } from '../middleware/auth';
 
@@ -120,6 +120,7 @@ matchesRouter.post(
 
     if (isPrivileged && body.winner) {
       const players = await confirmMatch(match, body.winner, creator as Actor);
+      await enqueueRoleSync(match, creator as Actor);
       res.status(201).json({ match, players });
       return;
     }
@@ -149,6 +150,7 @@ matchesRouter.post(
     const wasInProgress = match.status === 'inProgress';
     const players = await confirmMatch(match, effectiveWinner, writerOf(req));
     if (wasInProgress) await enqueueCleanup(match, req.actor);
+    await enqueueRoleSync(match, req.actor);
     res.json({ match, players });
   }),
 );
@@ -194,6 +196,7 @@ matchesRouter.post(
       throw new ApiError(409, 'Only confirmed matches can be reversed.');
     }
     const players = await reverseMatch(match, writerOf(req));
+    await enqueueRoleSync(match, req.actor);
     res.json({ match, players });
   }),
 );

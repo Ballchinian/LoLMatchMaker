@@ -131,7 +131,7 @@ export const apiPurgeServer = (guildId: string) =>
 export interface ApiBotCommand {
     _id: string;
     guildId: string | null;
-    action: 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup';
+    action: 'setup' | 'split' | 'join' | 'cancel' | 'confirm' | 'delete' | 'cleanup' | 'syncroles';
     match: string;
     matchLabel: string;
     winner?: 'A' | 'B';
