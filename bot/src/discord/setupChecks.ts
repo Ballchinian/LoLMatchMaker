@@ -1,6 +1,6 @@
 import { ChannelType, PermissionFlagsBits, type CategoryChannel, type Guild, type TextChannel } from 'discord.js';
-import { config } from '../config';
-import { findTextChannel } from './setupChannels';
+import { config } from '../config.js';
+import { findTextChannel } from './setupChannels.js';
 
 //Discord rejects a channel edit that grants a permission the bot itself lacks
 const REQUIRED_PERMISSIONS: Array<[bigint, string]> = [

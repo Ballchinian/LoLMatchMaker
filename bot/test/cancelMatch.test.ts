@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { ChannelType, Collection, type Guild } from 'discord.js';
-import type { ApiMatch } from '../src/api';
+import type { ApiMatch } from '../src/api.js';
 
 Object.assign(process.env, { DISCORD_TOKEN: 'test', DISCORD_CLIENT_ID: 'test', BOT_TOKEN: 'test' });
-const { performAction } = await import('../src/commands/matchActions');
+const { performAction } = await import('../src/commands/matchActions.js');
 
 const realFetch = globalThis.fetch;
 afterEach(() => {

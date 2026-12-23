@@ -5,13 +5,13 @@ import {
     type ChatInputCommandInteraction,
     type SlashCommandSubcommandBuilder,
 } from 'discord.js';
-import type { Command } from './types';
-import { apiGetMatches, type ApiMatch } from '../api';
-import { closeMatchVotes, closeVote, pickWinnerEphemeral, voteKey } from '../discord/votes';
-import { performAction } from './matchActions';
-import { matchLabel } from '../matchLabel';
-import { allowedStates, loadMatchRequest, type MatchRequest } from './matchRequest';
-import { openVote } from './matchVoting';
+import type { Command } from './types.js';
+import { apiGetMatches, type ApiMatch } from '../api.js';
+import { closeMatchVotes, closeVote, pickWinnerEphemeral, voteKey } from '../discord/votes.js';
+import { performAction } from './matchActions.js';
+import { matchLabel } from '../matchLabel.js';
+import { allowedStates, loadMatchRequest, type MatchRequest } from './matchRequest.js';
+import { openVote } from './matchVoting.js';
 
 //Discord drops an autocomplete that takes over 3 seconds
 const AUTOCOMPLETE_TIMEOUT_MS = 2_000;

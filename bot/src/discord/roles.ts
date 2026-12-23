@@ -5,7 +5,7 @@ import {
     type GuildMember,
     type Role,
 } from 'discord.js';
-import { config } from '../config';
+import { config } from '../config.js';
 
 const TIER_DISPLAY: Record<string, string> = {
     IRON: 'Iron',

@@ -1,6 +1,6 @@
 import type { Guild } from 'discord.js';
-import { deleteMatchThread } from './matchThreads';
-import { deleteChannels, ensureLobbyChannel, findMatchChannels, moveMembers, type DeleteResult } from './voice';
+import { deleteMatchThread } from './matchThreads.js';
+import { deleteChannels, ensureLobbyChannel, findMatchChannels, moveMembers, type DeleteResult } from './voice.js';
 
 async function returnToLobby(guild: Guild, memberIds: string[], label: string): Promise<number> {
     const lobby = await ensureLobbyChannel(guild).catch((err) => {

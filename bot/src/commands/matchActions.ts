@@ -8,12 +8,12 @@ import {
     type ApiMatch,
     type ApiPlayer,
     type ApiRosterEntry,
-} from '../api';
-import { runCleanup, teardown, withErrors } from '../discord/matchTeardown';
-import { ensureMatchThread } from '../discord/matchThreads';
-import { syncMemberRoles } from '../discord/roles';
-import { createMatchChannels, ensureCategory, findMatchChannels, moveMembers } from '../discord/voice';
-import { matchLabel } from '../matchLabel';
+} from '../api.js';
+import { runCleanup, teardown, withErrors } from '../discord/matchTeardown.js';
+import { ensureMatchThread } from '../discord/matchThreads.js';
+import { syncMemberRoles } from '../discord/roles.js';
+import { createMatchChannels, ensureCategory, findMatchChannels, moveMembers } from '../discord/voice.js';
+import { matchLabel } from '../matchLabel.js';
 
 interface Team {
     linked: string[];

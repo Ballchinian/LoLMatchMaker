@@ -1,11 +1,11 @@
 import { Client, Events, GatewayIntentBits } from 'discord.js';
-import { apiPurgeServer } from './api';
-import { pollCommandQueue } from './commandQueue';
-import { config } from './config';
-import { registerCommandsForGuild, registerCommandsForGuilds } from './discord/registerCommands';
-import { handleInteraction, removeChatFromCommandsChannel } from './interactions';
-import { updatePresence } from './presence';
-import { forgetGuild, sweepAllGuilds } from './sweep';
+import { apiPurgeServer } from './api.js';
+import { pollCommandQueue } from './commandQueue.js';
+import { config } from './config.js';
+import { registerCommandsForGuild, registerCommandsForGuilds } from './discord/registerCommands.js';
+import { handleInteraction, removeChatFromCommandsChannel } from './interactions.js';
+import { updatePresence } from './presence.js';
+import { forgetGuild, sweepAllGuilds } from './sweep.js';
 
 const SWEEP_INTERVAL_MS = 60_000;
 const QUEUE_POLL_INTERVAL_MS = 5_000;

@@ -5,10 +5,10 @@ import {
     apiGetMatches,
     apiGetPlayers,
     type ApiBotCommand,
-} from './api';
-import { performAction } from './commands/matchActions';
-import { runCleanup } from './discord/matchTeardown';
-import { closeMatchVotes } from './discord/votes';
+} from './api.js';
+import { performAction } from './commands/matchActions.js';
+import { runCleanup } from './discord/matchTeardown.js';
+import { closeMatchVotes } from './discord/votes.js';
 
 const ENDS_VOTES: ApiBotCommand['action'][] = ['confirm', 'delete', 'cleanup'];
 

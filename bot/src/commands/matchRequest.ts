@@ -1,7 +1,7 @@
 import type { ChatInputCommandInteraction, Guild } from 'discord.js';
-import { apiDetectWinner, apiGetMatches, apiGetPlayers, type ApiMatch, type ApiPlayer } from '../api';
-import { isAdmin } from '../discord/guards';
-import { matchLabel } from '../matchLabel';
+import { apiDetectWinner, apiGetMatches, apiGetPlayers, type ApiMatch, type ApiPlayer } from '../api.js';
+import { isAdmin } from '../discord/guards.js';
+import { matchLabel } from '../matchLabel.js';
 
 export interface MatchRequest {
     interaction: ChatInputCommandInteraction;

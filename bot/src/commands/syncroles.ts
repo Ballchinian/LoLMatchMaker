@@ -1,8 +1,8 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
-import type { Command } from './types';
-import { isAdmin } from '../discord/guards';
-import { apiGetPlayers } from '../api';
-import { ensureAllRoles, syncMemberRoles } from '../discord/roles';
+import type { Command } from './types.js';
+import { isAdmin } from '../discord/guards.js';
+import { apiGetPlayers } from '../api.js';
+import { ensureAllRoles, syncMemberRoles } from '../discord/roles.js';
 
 export const syncroles: Command = {
     data: new SlashCommandBuilder()

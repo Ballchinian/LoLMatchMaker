@@ -1,6 +1,6 @@
 import { ThreadAutoArchiveDuration, type Guild, type TextChannel } from 'discord.js';
-import { config } from '../config';
-import { findTextChannel } from './setupChannels';
+import { config } from '../config.js';
+import { findTextChannel } from './setupChannels.js';
 
 export function matchThreadName(label: string): string {
     return `💬 ${label}: match chat`;

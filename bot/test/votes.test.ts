@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { mock, test } from 'node:test';
 import { setImmediate as flush } from 'node:timers/promises';
 import { ButtonStyle, type SendableChannels } from 'discord.js';
-import { closeVote, isVoteRunning, runVote } from '../src/discord/votes';
+import { closeVote, isVoteRunning, runVote } from '../src/discord/votes.js';
 
 mock.timers.enable({ apis: ['setTimeout'] });
 

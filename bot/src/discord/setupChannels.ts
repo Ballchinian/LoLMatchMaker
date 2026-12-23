@@ -1,5 +1,5 @@
 import { ChannelType, PermissionFlagsBits, type Guild, type OverwriteData, type TextChannel } from 'discord.js';
-import { config } from '../config';
+import { config } from '../config.js';
 
 type Access = Pick<OverwriteData, 'allow' | 'deny'>;
 

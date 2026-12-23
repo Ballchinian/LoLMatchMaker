@@ -1,4 +1,4 @@
-import { apiGetMatches, type ApiMatch, type ApiPlayer } from '../api';
+import { apiGetMatches, type ApiMatch, type ApiPlayer } from '../api.js';
 
 export async function isInOpenMatch(guildId: string, player: ApiPlayer, discordUserId: string): Promise<boolean> {
     const matches = await apiGetMatches(guildId).catch((): ApiMatch[] => []);

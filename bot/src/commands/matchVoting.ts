@@ -1,9 +1,9 @@
 import { ButtonStyle, type SendableChannels } from 'discord.js';
-import { apiGetMatches, apiGetPlayers } from '../api';
-import { matchThreadName } from '../discord/matchThreads';
-import { POLL_DURATION_MS, isVoteRunning, runVote, voteKey, votesNeededFor } from '../discord/votes';
-import { actionDescription, performAction, resolve } from './matchActions';
-import { allowedStates, type MatchRequest } from './matchRequest';
+import { apiGetMatches, apiGetPlayers } from '../api.js';
+import { matchThreadName } from '../discord/matchThreads.js';
+import { POLL_DURATION_MS, isVoteRunning, runVote, voteKey, votesNeededFor } from '../discord/votes.js';
+import { actionDescription, performAction, resolve } from './matchActions.js';
+import { allowedStates, type MatchRequest } from './matchRequest.js';
 
 interface Ballot {
     channel: SendableChannels;
