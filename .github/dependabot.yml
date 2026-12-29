@@ -4,10 +4,46 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # 0 turns off routine version updates only: security updates have their own limit
-    open-pull-requests-limit: 0
+    # a week for a bad release to be noticed and pulled, security updates skip the wait
+    cooldown:
+      default-days: 7
+    # more than the number of packages, because open major updates count towards it and would hold up the weekly group
+    open-pull-requests-limit: 30
     groups:
       security:
         applies-to: security-updates
         patterns:
           - '*'
+      patch-and-minor:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - patch
+          - minor
+      # react-dom needs the same react version
+      react-major:
+        applies-to: version-updates
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+        update-types:
+          - major
+      # each @vitejs/plugin-react major supports only certain vite majors
+      vite-major:
+        applies-to: version-updates
+        patterns:
+          - vite
+          - '@vitejs/plugin-react'
+        update-types:
+          - major
+      # @tailwindcss/vite is released in step with tailwindcss
+      tailwind-major:
+        applies-to: version-updates
+        patterns:
+          - tailwindcss
+          - '@tailwindcss/vite'
+        update-types:
+          - major
