@@ -1,0 +1,45 @@
+name: dependabot auto-merge
+
+# github blocks pull_request_target on public repositories by default
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+    steps:
+      # dependabot can push a major update to a pull request already set to merge
+      - name: stop any earlier auto-merge
+        if: github.event.pull_request.auto_merge
+        run: gh pr merge --disable-auto "$PR_URL"
+      - id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # dependabot can lower a shared pnpm version and call it a patch: dependabot/dependabot-core issue 13347
+      - name: stop if a shared version goes down
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          versions() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/pnpm-workspace.yaml?ref=$1" -H 'Accept: application/vnd.github.raw' |
+              sed -nE "s/^  '?([^':]+)'?: [\^~]?([0-9]+\.[0-9.]+)$/\1 \2/p" | LC_ALL=C sort
+          }
+          versions "$BASE" > before.txt
+          versions "$HEAD" > after.txt
+          test -s before.txt && test -s after.txt
+          LC_ALL=C join before.txt after.txt | while read -r name before after; do
+            printf '%s\n' "$before" "$after" | sort -VC || { echo "::error::$name goes from $before to $after"; exit 1; }
+          done
+      # update-type is the highest known type in a group, so an unknown one has to be ruled out separately
+      - name: merge patch and minor updates once the checks pass
+        if: >-
+          contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.update.outputs.update-type)
+          && !contains(fromJSON(steps.update.outputs.updated-dependencies-json).*.updateType, '')
+        run: gh pr merge --auto --merge "$PR_URL"
