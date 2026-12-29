@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "lint": "biome lint --error-on-warnings --max-diagnostics=none",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test test/matchResults.test.ts test/rankRoleSync.test.ts"
+    "test": "node --import tsx --test test/matchResults.test.ts test/rankRoleSync.test.ts",
+    "test:startup": "node --import tsx --test test/startup.test.ts"
   },
   "engines": {
     "node": ">=24"
