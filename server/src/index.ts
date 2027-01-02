@@ -7,6 +7,7 @@ import { connectDB, isDbConnected } from './db/connect';
 import { notFound, errorHandler } from './middleware/errors';
 import { requireDb } from './middleware/requireDb';
 import { resolveScope } from './middleware/auth';
+import { startMemoryLog } from './services/memoryLog';
 import { startReaper } from './services/reaper';
 import authRouter from './routes/auth';
 import playersRouter from './routes/players';
@@ -53,6 +54,19 @@ app.use('/api/bot-commands', requireDb, resolveScope, botCommandsRouter);
 app.use(notFound);
 app.use(errorHandler);
 
+async function startDiscordBot(): Promise<void> {
+  if (!env.DISCORD_TOKEN) {
+    console.log('[bot] off: DISCORD_TOKEN is not set');
+    return;
+  }
+  try {
+    const { startBot } = await import('./bot/index.js');
+    startBot();
+  } catch (err) {
+    console.error('[bot] could not start:', (err as Error).message);
+  }
+}
+
 async function start(): Promise<void> {
   if (isProduction && !writesProtected) {
     console.error(
@@ -80,6 +94,8 @@ async function start(): Promise<void> {
         '[server] ⚠ write protection: OFF. Anyone can inject/tag/record. Set ADMIN_TOKEN before sharing!',
       );
     }
+    startMemoryLog();
+    void startDiscordBot();
   });
 }
 

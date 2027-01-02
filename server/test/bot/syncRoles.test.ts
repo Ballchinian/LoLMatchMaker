@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Collection, PermissionFlagsBits, PermissionsBitField, type Guild } from 'discord.js';
-import type { ApiMatch, ApiPlayer } from '../src/api.js';
+import type { ApiMatch, ApiPlayer } from '../../src/bot/api.js';
 
-Object.assign(process.env, { DISCORD_TOKEN: 'test', DISCORD_CLIENT_ID: 'test', BOT_TOKEN: 'test' });
-const { performAction } = await import('../src/commands/matchActions.js');
+import '../support/botSettings';
+import { performAction } from '../../src/bot/commands/matchActions.js';
 
 const permissions = new PermissionsBitField([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect]);
 const ROLES = new Collection(

@@ -3,7 +3,6 @@ import { apiPurgeServer } from './api.js';
 import { pollCommandQueue } from './commandQueue.js';
 import { registerCommandsForGuild, registerCommandsForGuilds } from './discord/registerCommands.js';
 import { handleInteraction, removeChatFromCommandsChannel } from './interactions.js';
-import { startMemoryLog } from './memoryLog.js';
 import { updatePresence } from './presence.js';
 import { forgetGuild, sweepAllGuilds } from './sweep.js';
 
@@ -23,7 +22,6 @@ async function startWork(client: Client<true>): Promise<void> {
     void sweepAllGuilds(client);
     setInterval(() => void sweepAllGuilds(client), SWEEP_INTERVAL_MS);
     setInterval(() => void pollCommandQueue(client), QUEUE_POLL_INTERVAL_MS);
-    startMemoryLog();
 }
 
 async function welcomeGuild(guild: Guild): Promise<void> {

@@ -35,6 +35,9 @@ before(async () => {
       PORT: String(PORT),
       NODE_ENV: 'production',
       MONGODB_URI: 'mongodb://127.0.0.1:27017/lol-matchmaker-startup-test',
+      //A bot with missing settings must not take the api down with it
+      DISCORD_TOKEN: 'test',
+      DISCORD_CLIENT_ID: '',
     },
     stdio: 'inherit',
   });

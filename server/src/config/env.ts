@@ -11,6 +11,9 @@ const envSchema = z.object({
   ADMIN_TOKEN: z.string().optional().default(''),
   BOT_TOKEN: z.string().optional().default(''),
 
+  //Blank leaves the Discord bot off; bot/config holds its other settings
+  DISCORD_TOKEN: z.string().optional().default(''),
+
   //Falls back to the two tokens above, then to a random secret, which ends every login on restart
   AUTH_SECRET: z.string().optional().default(''),
 

@@ -3,9 +3,9 @@ import { mock, test } from 'node:test';
 import { setImmediate as flush } from 'node:timers/promises';
 import { type Client, DiscordjsError, DiscordjsErrorCodes, Events } from 'discord.js';
 
-Object.assign(process.env, { DISCORD_TOKEN: 'test', DISCORD_CLIENT_ID: 'test', BOT_TOKEN: 'test' });
-const { createClient } = await import('../src/client.js');
-const { logIn } = await import('../src/login.js');
+import '../support/botSettings';
+import { createClient } from '../../src/bot/client.js';
+import { logIn } from '../../src/bot/login.js';
 
 mock.timers.enable({ apis: ['setTimeout'] });
 mock.method(console, 'error', () => undefined);
