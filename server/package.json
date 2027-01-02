@@ -2,7 +2,7 @@
   "name": "lol-matchmaker-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Backend API for the LoL Match Maker: player injection, MMR, fair team balancing, Glicko rating updates.",
+  "description": "Backend API for the LoL Match Maker: player injection, MMR, fair team balancing, Glicko rating updates, and the Discord bot.",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -10,7 +10,7 @@
     "start": "node dist/index.js",
     "lint": "biome lint --error-on-warnings --max-diagnostics=none",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test test/matchResults.test.ts test/rankRoleSync.test.ts",
+    "test": "node --import tsx --test test/matchResults.test.ts test/rankRoleSync.test.ts test/bot/cancelMatch.test.ts test/bot/link.test.ts test/bot/login.test.ts test/bot/syncRoles.test.ts test/bot/votes.test.ts",
     "test:startup": "node --import tsx --test test/startup.test.ts"
   },
   "engines": {
@@ -19,6 +19,7 @@
   "dependencies": {
     "axios": "catalog:",
     "cors": "catalog:",
+    "discord.js": "catalog:",
     "dotenv": "catalog:",
     "express": "catalog:",
     "express-rate-limit": "catalog:",

@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -7,6 +8,7 @@ import { connectDB, isDbConnected } from './db/connect';
 import { notFound, errorHandler } from './middleware/errors';
 import { requireDb } from './middleware/requireDb';
 import { resolveScope } from './middleware/auth';
+import { startMemoryLog } from './services/memoryLog';
 import { startReaper } from './services/reaper';
 import authRouter from './routes/auth';
 import playersRouter from './routes/players';
@@ -53,6 +55,31 @@ app.use('/api/bot-commands', requireDb, resolveScope, botCommandsRouter);
 app.use(notFound);
 app.use(errorHandler);
 
+let stopBot = async (): Promise<void> => undefined;
+
+async function startDiscordBot(): Promise<void> {
+  if (!env.DISCORD_TOKEN) {
+    console.log('[bot] off: DISCORD_TOKEN is not set');
+    return;
+  }
+  try {
+    const { startBot } = await import('./bot/index.js');
+    stopBot = startBot();
+  } catch (err) {
+    console.error('[bot] could not start:', (err as Error).message);
+  }
+}
+
+//Railway sends SIGTERM to the old copy on a deploy, and until it leaves Discord both would answer commands
+function stopOnSignal(server: Server): void {
+  process.once('SIGTERM', async () => {
+    console.log('[server] stopping');
+    await stopBot().catch((err: Error) => console.error('[bot] could not disconnect:', err.message));
+    server.close(() => process.exit(0));
+    server.closeIdleConnections();
+  });
+}
+
 async function start(): Promise<void> {
   if (isProduction && !writesProtected) {
     console.error(
@@ -69,7 +96,7 @@ async function start(): Promise<void> {
     console.error('[boot] starting anyway. Set MONGODB_URI in server/.env and restart.');
   }
 
-  app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, () => {
     console.log(`[server] listening on http://localhost:${env.PORT}`);
     console.log(`[server] CORS origin: ${env.CLIENT_ORIGIN}`);
     console.log(`[server] Riot search: ${riotEnabled ? 'enabled' : 'disabled (set RIOT_API_KEY)'}`);
@@ -80,7 +107,10 @@ async function start(): Promise<void> {
         '[server] ⚠ write protection: OFF. Anyone can inject/tag/record. Set ADMIN_TOKEN before sharing!',
       );
     }
+    startMemoryLog();
+    void startDiscordBot();
   });
+  stopOnSignal(server);
 }
 
 void start();
