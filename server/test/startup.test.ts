@@ -1,6 +1,7 @@
 import { BOT } from './support/testTokens';
 import assert from 'node:assert/strict';
 import { type ChildProcess, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -72,4 +73,11 @@ test('a player added to a server is stored once and shown only with that server 
   };
   assert.deepEqual(await namesFor(serverKey), ['Ahri Main']);
   assert.deepEqual(await namesFor('some-other-key'), []);
+});
+
+//Windows has no SIGTERM: it ends the process without telling it
+test('a stop request lets the server finish by itself', { skip: process.platform === 'win32' }, async () => {
+  server.kill('SIGTERM');
+  const [code] = await once(server, 'exit');
+  assert.equal(code, 0);
 });
